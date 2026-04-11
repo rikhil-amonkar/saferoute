@@ -8,7 +8,7 @@
   },
   "dependencies": {
     "@googlemaps/google-maps-services-js": "^3.4.0",
-    "@mapbox/polyline": "^2.0.0",
+    "@mapbox/polyline": "*",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
