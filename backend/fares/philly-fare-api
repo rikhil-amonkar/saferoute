@@ -116,4 +116,3 @@ if __name__ == "__main__":
         "fares_usd": fares_for_trip(miles, minutes, surge),
     }
     print(json.dumps(out, indent=2))
--[/]
