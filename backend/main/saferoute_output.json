@@ -1,0 +1,4423 @@
+{
+  "meta": {
+    "generated_at_utc": "2026-04-11T21:26:31Z",
+    "generated_at_et": "2026-04-11 05:26 PM EDT",
+    "version": "1.1.0",
+    "source": "SafeRoute Combined Backend"
+  },
+  "query": {
+    "start": "William H. Gray III 30th Street, 2955 Market St, Philadelphia, PA 19104, USA",
+    "end": "1400 John F Kennedy Blvd, Philadelphia, PA 19107, USA",
+    "transport_filter": "all",
+    "max_stops_requested": 8
+  },
+  "locations": {
+    "start": {
+      "input": "William H. Gray III 30th Street, 2955 Market St, Philadelphia, PA 19104, USA",
+      "resolved_address": "William H. Gray III 30th Street, 2955 Market St, Philadelphia, PA 19104, USA",
+      "coordinates": {
+        "lat": 39.956037,
+        "lng": -75.181889
+      }
+    },
+    "end": {
+      "input": "1400 John F Kennedy Blvd, Philadelphia, PA 19107, USA",
+      "resolved_address": "702 City Hall, Philadelphia, PA 19107, USA",
+      "coordinates": {
+        "lat": 39.952388,
+        "lng": -75.164023
+      }
+    },
+    "straight_line_miles": 0.9793
+  },
+  "safety": {
+    "available": true,
+    "score": 54,
+    "badge": "Yellow",
+    "walking_time_estimate": "21 mins",
+    "walking_distance": "0.9 mi",
+    "walking_route": {
+      "polyline_coordinates": [
+        [
+          -75.18143,
+          39.95502
+        ],
+        [
+          -75.18142,
+          39.95493
+        ],
+        [
+          -75.18141,
+          39.95488
+        ],
+        [
+          -75.18139,
+          39.95489
+        ],
+        [
+          -75.18139,
+          39.95487
+        ],
+        [
+          -75.18136,
+          39.95482
+        ],
+        [
+          -75.18127,
+          39.95476
+        ],
+        [
+          -75.18121,
+          39.95475
+        ],
+        [
+          -75.18121,
+          39.95473
+        ],
+        [
+          -75.18122,
+          39.95472
+        ],
+        [
+          -75.18106,
+          39.95469
+        ],
+        [
+          -75.18101,
+          39.95468
+        ],
+        [
+          -75.18092,
+          39.95467
+        ],
+        [
+          -75.18044,
+          39.95461
+        ],
+        [
+          -75.17956,
+          39.95449
+        ],
+        [
+          -75.17803,
+          39.9543
+        ],
+        [
+          -75.17788,
+          39.95428
+        ],
+        [
+          -75.17787,
+          39.95427
+        ],
+        [
+          -75.17758,
+          39.95423
+        ],
+        [
+          -75.17675,
+          39.95413
+        ],
+        [
+          -75.17672,
+          39.95414
+        ],
+        [
+          -75.17656,
+          39.95413
+        ],
+        [
+          -75.17656,
+          39.95411
+        ],
+        [
+          -75.17625,
+          39.95407
+        ],
+        [
+          -75.17587,
+          39.95402
+        ],
+        [
+          -75.17568,
+          39.954
+        ],
+        [
+          -75.17525,
+          39.95394
+        ],
+        [
+          -75.175,
+          39.95392
+        ],
+        [
+          -75.17397,
+          39.95378
+        ],
+        [
+          -75.1734,
+          39.95371
+        ],
+        [
+          -75.17334,
+          39.9537
+        ],
+        [
+          -75.17333,
+          39.95373
+        ],
+        [
+          -75.17309,
+          39.9537
+        ],
+        [
+          -75.17304,
+          39.9537
+        ],
+        [
+          -75.17305,
+          39.95367
+        ],
+        [
+          -75.17268,
+          39.95361
+        ],
+        [
+          -75.17247,
+          39.95358
+        ],
+        [
+          -75.17218,
+          39.95353
+        ],
+        [
+          -75.17192,
+          39.95352
+        ],
+        [
+          -75.17163,
+          39.95346
+        ],
+        [
+          -75.17132,
+          39.95343
+        ],
+        [
+          -75.1711,
+          39.95343
+        ],
+        [
+          -75.17034,
+          39.95334
+        ],
+        [
+          -75.17005,
+          39.95331
+        ],
+        [
+          -75.17005,
+          39.95332
+        ],
+        [
+          -75.16994,
+          39.95331
+        ],
+        [
+          -75.16992,
+          39.95332
+        ],
+        [
+          -75.16929,
+          39.95324
+        ],
+        [
+          -75.16887,
+          39.95319
+        ],
+        [
+          -75.16847,
+          39.95314
+        ],
+        [
+          -75.16848,
+          39.95311
+        ],
+        [
+          -75.16835,
+          39.95309
+        ],
+        [
+          -75.16805,
+          39.95309
+        ],
+        [
+          -75.16759,
+          39.95303
+        ],
+        [
+          -75.16735,
+          39.95293
+        ],
+        [
+          -75.16702,
+          39.95288
+        ],
+        [
+          -75.16691,
+          39.95286
+        ],
+        [
+          -75.16689,
+          39.95291
+        ],
+        [
+          -75.16672,
+          39.95289
+        ],
+        [
+          -75.16673,
+          39.95283
+        ],
+        [
+          -75.16665,
+          39.95282
+        ],
+        [
+          -75.16654,
+          39.95281
+        ],
+        [
+          -75.16631,
+          39.95282
+        ],
+        [
+          -75.16573,
+          39.95275
+        ],
+        [
+          -75.16559,
+          39.95274
+        ],
+        [
+          -75.16543,
+          39.95273
+        ],
+        [
+          -75.16535,
+          39.95272
+        ],
+        [
+          -75.16534,
+          39.95276
+        ],
+        [
+          -75.16504,
+          39.95269
+        ],
+        [
+          -75.16502,
+          39.95268
+        ]
+      ],
+      "distance_meters": 1455,
+      "distance_miles": 0.9,
+      "duration_seconds": 1264,
+      "duration_minutes": 21.1,
+      "buffer_radius_m": 50
+    },
+    "incident_summary": {
+      "total_incidents": 200,
+      "raw_danger_score": 792,
+      "normalized_score": 54,
+      "by_type": [
+        {
+          "name": "Thefts",
+          "count": 98
+        },
+        {
+          "name": "Other Assaults",
+          "count": 57
+        },
+        {
+          "name": "Aggravated Assault No Firearm",
+          "count": 12
+        },
+        {
+          "name": "Robbery No Firearm",
+          "count": 9
+        },
+        {
+          "name": "Theft from Vehicle",
+          "count": 8
+        },
+        {
+          "name": "Motor Vehicle Theft",
+          "count": 7
+        },
+        {
+          "name": "Burglary Non-Residential",
+          "count": 3
+        },
+        {
+          "name": "Aggravated Assault Firearm",
+          "count": 2
+        },
+        {
+          "name": "Rape",
+          "count": 1
+        },
+        {
+          "name": "Homicide - Criminal",
+          "count": 1
+        },
+        {
+          "name": "Robbery Firearm",
+          "count": 1
+        },
+        {
+          "name": "Arson",
+          "count": 1
+        }
+      ]
+    },
+    "danger_zones": [
+      {
+        "center": {
+          "lat": 39.952563,
+          "lng": -75.165209
+        },
+        "radius_m": 50,
+        "incident_count": 53,
+        "total_danger_weight": 233,
+        "severity": "high",
+        "incident_types": [
+          {
+            "type": "Other Assaults",
+            "count": 24
+          },
+          {
+            "type": "Thefts",
+            "count": 12
+          },
+          {
+            "type": "Aggravated Assault No Firearm",
+            "count": 7
+          },
+          {
+            "type": "Robbery No Firearm",
+            "count": 6
+          },
+          {
+            "type": "Theft from Vehicle",
+            "count": 2
+          },
+          {
+            "type": "Robbery Firearm",
+            "count": 1
+          },
+          {
+            "type": "Aggravated Assault Firearm",
+            "count": 1
+          }
+        ],
+        "incidents": [
+          {
+            "lat": 39.952577745,
+            "lng": -75.165227939,
+            "type": "Robbery Firearm",
+            "weight": 9,
+            "date": "2025-05-04 05:03:00+00",
+            "distance_from_route_m": 16.58763283
+          },
+          {
+            "lat": 39.9525108820001,
+            "lng": -75.165168239,
+            "type": "Aggravated Assault Firearm",
+            "weight": 9,
+            "date": "2025-05-07 07:08:00+00",
+            "distance_from_route_m": 22.21216911
+          },
+          {
+            "lat": 39.9525780000001,
+            "lng": -75.165227999,
+            "type": "Robbery No Firearm",
+            "weight": 7,
+            "date": "2025-08-10 03:07:00+00",
+            "distance_from_route_m": 16.56202471
+          },
+          {
+            "lat": 39.9525108820001,
+            "lng": -75.165168239,
+            "type": "Aggravated Assault No Firearm",
+            "weight": 7,
+            "date": "2025-11-21 08:39:00+00",
+            "distance_from_route_m": 22.21216911
+          },
+          {
+            "lat": 39.9525780000001,
+            "lng": -75.165227999,
+            "type": "Aggravated Assault No Firearm",
+            "weight": 7,
+            "date": "2025-12-05 22:51:00+00",
+            "distance_from_route_m": 16.56202471
+          },
+          {
+            "lat": 39.9525790000001,
+            "lng": -75.165227,
+            "type": "Aggravated Assault No Firearm",
+            "weight": 7,
+            "date": "2025-03-23 17:22:00+00",
+            "distance_from_route_m": 16.43099829
+          },
+          {
+            "lat": 39.9525780000001,
+            "lng": -75.165227999,
+            "type": "Aggravated Assault No Firearm",
+            "weight": 7,
+            "date": "2025-07-14 20:54:00+00",
+            "distance_from_route_m": 16.56202471
+          },
+          {
+            "lat": 39.9525108820001,
+            "lng": -75.165168239,
+            "type": "Robbery No Firearm",
+            "weight": 7,
+            "date": "2025-11-15 01:00:00+00",
+            "distance_from_route_m": 22.21216911
+          },
+          {
+            "lat": 39.95257774,
+            "lng": -75.16522794,
+            "type": "Robbery No Firearm",
+            "weight": 7,
+            "date": "2025-02-23 05:58:00+00",
+            "distance_from_route_m": 16.58818892
+          },
+          {
+            "lat": 39.9525393540001,
+            "lng": -75.1652191809999,
+            "type": "Aggravated Assault No Firearm",
+            "weight": 7,
+            "date": "2025-04-06 07:22:00+00",
+            "distance_from_route_m": 20.44983175
+          },
+          {
+            "lat": 39.95253935,
+            "lng": -75.16521918,
+            "type": "Robbery No Firearm",
+            "weight": 7,
+            "date": "2025-01-05 23:23:00+00",
+            "distance_from_route_m": 20.450232
+          },
+          {
+            "lat": 39.95262241,
+            "lng": -75.1652029,
+            "type": "Aggravated Assault No Firearm",
+            "weight": 7,
+            "date": "2025-02-14 23:37:00+00",
+            "distance_from_route_m": 11.22082741
+          },
+          {
+            "lat": 39.9525108820001,
+            "lng": -75.165168239,
+            "type": "Aggravated Assault No Firearm",
+            "weight": 7,
+            "date": "2025-05-10 18:45:00+00",
+            "distance_from_route_m": 22.21216911
+          },
+          {
+            "lat": 39.9525780000001,
+            "lng": -75.165227999,
+            "type": "Robbery No Firearm",
+            "weight": 7,
+            "date": "2025-12-23 06:17:00+00",
+            "distance_from_route_m": 16.56202471
+          },
+          {
+            "lat": 39.9525790000001,
+            "lng": -75.165227,
+            "type": "Robbery No Firearm",
+            "weight": 7,
+            "date": "2025-03-26 15:02:00+00",
+            "distance_from_route_m": 16.43099829
+          },
+          {
+            "lat": 39.9525108820001,
+            "lng": -75.165168239,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-11-19 05:00:00+00",
+            "distance_from_route_m": 22.21216911
+          },
+          {
+            "lat": 39.9526224100001,
+            "lng": -75.1652028999999,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-10-31 13:49:00+00",
+            "distance_from_route_m": 11.2208274
+          },
+          {
+            "lat": 39.9525780000001,
+            "lng": -75.165227999,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-07-07 16:35:00+00",
+            "distance_from_route_m": 16.56202471
+          },
+          {
+            "lat": 39.9525790000001,
+            "lng": -75.165227,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-03-31 22:06:00+00",
+            "distance_from_route_m": 16.43099829
+          },
+          {
+            "lat": 39.9525108820001,
+            "lng": -75.165168239,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-08-30 04:16:00+00",
+            "distance_from_route_m": 22.21216911
+          },
+          {
+            "lat": 39.952578,
+            "lng": -75.165228,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-02-11 02:01:00+00",
+            "distance_from_route_m": 16.56204951
+          },
+          {
+            "lat": 39.9525780000001,
+            "lng": -75.165227999,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-05-03 05:14:00+00",
+            "distance_from_route_m": 16.56202471
+          },
+          {
+            "lat": 39.9525108820001,
+            "lng": -75.165168239,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-11-03 23:31:00+00",
+            "distance_from_route_m": 22.21216911
+          },
+          {
+            "lat": 39.9525780000001,
+            "lng": -75.165227999,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-11-13 22:21:00+00",
+            "distance_from_route_m": 16.56202471
+          },
+          {
+            "lat": 39.9525780000001,
+            "lng": -75.165227999,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-06-12 18:15:00+00",
+            "distance_from_route_m": 16.56202471
+          },
+          {
+            "lat": 39.95262241,
+            "lng": -75.1652029,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-01-27 02:30:00+00",
+            "distance_from_route_m": 11.22082741
+          },
+          {
+            "lat": 39.95257774,
+            "lng": -75.16522794,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-01-06 04:23:00+00",
+            "distance_from_route_m": 16.58818892
+          },
+          {
+            "lat": 39.9525108820001,
+            "lng": -75.165168239,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-05-06 18:42:00+00",
+            "distance_from_route_m": 22.21216911
+          },
+          {
+            "lat": 39.9525780000001,
+            "lng": -75.165227999,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-07-03 20:54:00+00",
+            "distance_from_route_m": 16.56202471
+          },
+          {
+            "lat": 39.9525108820001,
+            "lng": -75.165168239,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-10-08 20:04:00+00",
+            "distance_from_route_m": 22.21216911
+          },
+          {
+            "lat": 39.9525108820001,
+            "lng": -75.165168239,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-08-08 17:13:00+00",
+            "distance_from_route_m": 22.21216911
+          },
+          {
+            "lat": 39.952577745,
+            "lng": -75.165227939,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-04-17 18:55:00+00",
+            "distance_from_route_m": 16.58763283
+          },
+          {
+            "lat": 39.9526224100001,
+            "lng": -75.1652028999999,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-10-16 18:48:00+00",
+            "distance_from_route_m": 11.2208274
+          },
+          {
+            "lat": 39.9525780000001,
+            "lng": -75.165227999,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-06-09 21:53:00+00",
+            "distance_from_route_m": 16.56202471
+          },
+          {
+            "lat": 39.9525108820001,
+            "lng": -75.165168239,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-07-10 15:43:00+00",
+            "distance_from_route_m": 22.21216911
+          },
+          {
+            "lat": 39.9525780000001,
+            "lng": -75.165227999,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-06-12 20:19:00+00",
+            "distance_from_route_m": 16.56202471
+          },
+          {
+            "lat": 39.9525780000001,
+            "lng": -75.165227999,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-06-23 21:30:00+00",
+            "distance_from_route_m": 16.56202471
+          },
+          {
+            "lat": 39.9525108820001,
+            "lng": -75.165168239,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-07-11 02:15:00+00",
+            "distance_from_route_m": 22.21216911
+          },
+          {
+            "lat": 39.9525790000001,
+            "lng": -75.165227,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-03-19 20:12:00+00",
+            "distance_from_route_m": 16.43099829
+          },
+          {
+            "lat": 39.9525108820001,
+            "lng": -75.165168239,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-12-08 23:06:00+00",
+            "distance_from_route_m": 22.21216911
+          },
+          {
+            "lat": 39.9525780000001,
+            "lng": -75.165227999,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-09-12 00:02:00+00",
+            "distance_from_route_m": 16.56202471
+          },
+          {
+            "lat": 39.952577934,
+            "lng": -75.1652262279999,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-12-24 07:52:00+00",
+            "distance_from_route_m": 16.52512846
+          },
+          {
+            "lat": 39.9525108820001,
+            "lng": -75.165168239,
+            "type": "Theft from Vehicle",
+            "weight": 2,
+            "date": "2025-06-26 07:13:00+00",
+            "distance_from_route_m": 22.21216911
+          },
+          {
+            "lat": 39.9525780000001,
+            "lng": -75.165227999,
+            "type": "Theft from Vehicle",
+            "weight": 2,
+            "date": "2025-09-04 04:45:00+00",
+            "distance_from_route_m": 16.56202471
+          },
+          {
+            "lat": 39.9525780000001,
+            "lng": -75.165227999,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-05-01 21:40:00+00",
+            "distance_from_route_m": 16.56202471
+          },
+          {
+            "lat": 39.95262241,
+            "lng": -75.1652029,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-02-16 21:50:00+00",
+            "distance_from_route_m": 11.22082741
+          },
+          {
+            "lat": 39.95262241,
+            "lng": -75.1652029,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-01-29 22:51:00+00",
+            "distance_from_route_m": 11.22082741
+          },
+          {
+            "lat": 39.9525780000001,
+            "lng": -75.165227999,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-06-11 15:59:00+00",
+            "distance_from_route_m": 16.56202471
+          },
+          {
+            "lat": 39.9525393540001,
+            "lng": -75.1652191809999,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-04-25 18:23:00+00",
+            "distance_from_route_m": 20.44983175
+          },
+          {
+            "lat": 39.952577745,
+            "lng": -75.165227939,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-03-19 00:32:00+00",
+            "distance_from_route_m": 16.58763283
+          },
+          {
+            "lat": 39.952577745,
+            "lng": -75.165227939,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-03-19 03:12:00+00",
+            "distance_from_route_m": 16.58763283
+          },
+          {
+            "lat": 39.9525780000001,
+            "lng": -75.165227999,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-10-03 20:03:00+00",
+            "distance_from_route_m": 16.56202471
+          },
+          {
+            "lat": 39.9525780000001,
+            "lng": -75.165227999,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-08-28 22:56:00+00",
+            "distance_from_route_m": 16.56202471
+          }
+        ]
+      },
+      {
+        "center": {
+          "lat": 39.953867,
+          "lng": -75.172691
+        },
+        "radius_m": 50,
+        "incident_count": 51,
+        "total_danger_weight": 125,
+        "severity": "high",
+        "incident_types": [
+          {
+            "type": "Thefts",
+            "count": 45
+          },
+          {
+            "type": "Other Assaults",
+            "count": 3
+          },
+          {
+            "type": "Aggravated Assault Firearm",
+            "count": 1
+          },
+          {
+            "type": "Aggravated Assault No Firearm",
+            "count": 1
+          },
+          {
+            "type": "Robbery No Firearm",
+            "count": 1
+          }
+        ],
+        "incidents": [
+          {
+            "lat": 39.9535730000001,
+            "lng": -75.173177,
+            "type": "Aggravated Assault Firearm",
+            "weight": 9,
+            "date": "2025-10-23 17:12:00+00",
+            "distance_from_route_m": 15.11077404
+          },
+          {
+            "lat": 39.95368875,
+            "lng": -75.1731753,
+            "type": "Aggravated Assault No Firearm",
+            "weight": 7,
+            "date": "2025-01-31 08:04:00+00",
+            "distance_from_route_m": 2.40156371
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Robbery No Firearm",
+            "weight": 7,
+            "date": "2025-07-13 12:05:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-10-22 02:47:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9535730000001,
+            "lng": -75.173177,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-07-24 21:06:00+00",
+            "distance_from_route_m": 15.11077404
+          },
+          {
+            "lat": 39.9541641260001,
+            "lng": -75.1736769039999,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-07-01 20:53:00+00",
+            "distance_from_route_m": 46.06472257
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-07-30 18:04:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-08-21 20:27:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-05-25 14:26:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-05-16 12:09:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-07-22 23:00:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-07-12 16:17:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-09-02 20:10:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-07-25 16:43:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-09-05 01:01:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-07-16 15:00:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-07-17 13:01:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.953638934,
+            "lng": -75.172534226,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-10-30 01:29:00+00",
+            "distance_from_route_m": 5.43211868
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-07-09 13:16:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.95388172,
+            "lng": -75.17264175,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-01-14 19:04:00+00",
+            "distance_from_route_m": 30.19578464
+          },
+          {
+            "lat": 39.95388172,
+            "lng": -75.17264175,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-02-13 18:12:00+00",
+            "distance_from_route_m": 30.19578464
+          },
+          {
+            "lat": 39.95388172,
+            "lng": -75.17264175,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-02-16 16:05:00+00",
+            "distance_from_route_m": 30.19578464
+          },
+          {
+            "lat": 39.95388172,
+            "lng": -75.17264175,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-02-11 13:36:00+00",
+            "distance_from_route_m": 30.19578464
+          },
+          {
+            "lat": 39.95388172,
+            "lng": -75.17264175,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-01-06 14:06:00+00",
+            "distance_from_route_m": 30.19578464
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-08-29 13:40:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-08-21 13:10:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-10-22 16:26:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-10-22 18:30:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-07-11 14:31:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-08-22 18:19:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-06-24 19:05:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-12-24 02:55:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-08-23 21:24:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-09-02 21:39:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-05-27 14:42:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-08-05 12:06:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-07-06 16:04:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-07-07 16:58:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-06-10 16:23:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-08-16 15:34:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-08-16 16:47:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-08-07 11:10:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-09-26 13:51:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-09-16 16:09:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-07-18 16:53:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-06-01 14:49:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.9538817150001,
+            "lng": -75.172641746,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-06-03 12:25:00+00",
+            "distance_from_route_m": 30.19531188
+          },
+          {
+            "lat": 39.95388172,
+            "lng": -75.17264175,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-01-05 14:51:00+00",
+            "distance_from_route_m": 30.19578464
+          },
+          {
+            "lat": 39.95388172,
+            "lng": -75.17264175,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-02-16 15:42:00+00",
+            "distance_from_route_m": 30.19578464
+          },
+          {
+            "lat": 39.95388172,
+            "lng": -75.17264175,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-01-16 12:57:00+00",
+            "distance_from_route_m": 30.19578464
+          },
+          {
+            "lat": 39.95388172,
+            "lng": -75.17264175,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-01-31 14:27:00+00",
+            "distance_from_route_m": 30.19578464
+          }
+        ]
+      },
+      {
+        "center": {
+          "lat": 39.952967,
+          "lng": -75.166642
+        },
+        "radius_m": 50,
+        "incident_count": 18,
+        "total_danger_weight": 71,
+        "severity": "high",
+        "incident_types": [
+          {
+            "type": "Other Assaults",
+            "count": 7
+          },
+          {
+            "type": "Thefts",
+            "count": 5
+          },
+          {
+            "type": "Rape",
+            "count": 1
+          },
+          {
+            "type": "Arson",
+            "count": 1
+          },
+          {
+            "type": "Robbery No Firearm",
+            "count": 1
+          },
+          {
+            "type": "Motor Vehicle Theft",
+            "count": 1
+          },
+          {
+            "type": "Burglary Non-Residential",
+            "count": 1
+          },
+          {
+            "type": "Theft from Vehicle",
+            "count": 1
+          }
+        ],
+        "incidents": [
+          {
+            "lat": 39.9532871920001,
+            "lng": -75.166720009,
+            "type": "Rape",
+            "weight": 10,
+            "date": "2025-03-30 22:36:00+00",
+            "distance_from_route_m": 43.59519096
+          },
+          {
+            "lat": 39.95301764,
+            "lng": -75.16601519,
+            "type": "Arson",
+            "weight": 8,
+            "date": "2025-01-13 08:55:00+00",
+            "distance_from_route_m": 25.58266264
+          },
+          {
+            "lat": 39.9527800000001,
+            "lng": -75.1668569999999,
+            "type": "Robbery No Firearm",
+            "weight": 7,
+            "date": "2025-12-07 17:07:00+00",
+            "distance_from_route_m": 9.97065971
+          },
+          {
+            "lat": 39.9531711990001,
+            "lng": -75.16733191,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-10-06 00:06:00+00",
+            "distance_from_route_m": 24.28722332
+          },
+          {
+            "lat": 39.9527810000001,
+            "lng": -75.1668559999999,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-03-20 13:23:00+00",
+            "distance_from_route_m": 9.91136493
+          },
+          {
+            "lat": 39.9527810000001,
+            "lng": -75.1668559999999,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-03-21 16:12:00+00",
+            "distance_from_route_m": 9.91136493
+          },
+          {
+            "lat": 39.95301764,
+            "lng": -75.16601519,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-02-14 00:04:00+00",
+            "distance_from_route_m": 25.58266264
+          },
+          {
+            "lat": 39.95301764,
+            "lng": -75.16601519,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-02-14 17:09:00+00",
+            "distance_from_route_m": 25.58266264
+          },
+          {
+            "lat": 39.953017641,
+            "lng": -75.166015187,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-10-28 13:38:00+00",
+            "distance_from_route_m": 25.58281205
+          },
+          {
+            "lat": 39.953017641,
+            "lng": -75.166015187,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-05-31 16:51:00+00",
+            "distance_from_route_m": 25.58281205
+          },
+          {
+            "lat": 39.9529371310001,
+            "lng": -75.167380932,
+            "type": "Motor Vehicle Theft",
+            "weight": 3,
+            "date": "2025-09-09 17:16:00+00",
+            "distance_from_route_m": 0.56216411
+          },
+          {
+            "lat": 39.95301764,
+            "lng": -75.16601519,
+            "type": "Burglary Non-Residential",
+            "weight": 3,
+            "date": "2025-01-23 04:50:00+00",
+            "distance_from_route_m": 25.58266264
+          },
+          {
+            "lat": 39.9527800000001,
+            "lng": -75.1668569999999,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-06-04 16:08:00+00",
+            "distance_from_route_m": 9.97065971
+          },
+          {
+            "lat": 39.9531711990001,
+            "lng": -75.16733191,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-08-11 19:42:00+00",
+            "distance_from_route_m": 24.28722332
+          },
+          {
+            "lat": 39.9527801200001,
+            "lng": -75.1668574939999,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-04-09 01:54:00+00",
+            "distance_from_route_m": 9.93966488
+          },
+          {
+            "lat": 39.952764523,
+            "lng": -75.166842888,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-03-05 16:53:00+00",
+            "distance_from_route_m": 12.05295684
+          },
+          {
+            "lat": 39.9532871920001,
+            "lng": -75.166720009,
+            "type": "Theft from Vehicle",
+            "weight": 2,
+            "date": "2025-12-05 03:28:00+00",
+            "distance_from_route_m": 43.59519096
+          },
+          {
+            "lat": 39.952782,
+            "lng": -75.166857,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-01-16 15:26:00+00",
+            "distance_from_route_m": 9.77334396
+          }
+        ]
+      },
+      {
+        "center": {
+          "lat": 39.953557,
+          "lng": -75.17129
+        },
+        "radius_m": 50,
+        "incident_count": 18,
+        "total_danger_weight": 52,
+        "severity": "high",
+        "incident_types": [
+          {
+            "type": "Thefts",
+            "count": 11
+          },
+          {
+            "type": "Other Assaults",
+            "count": 5
+          },
+          {
+            "type": "Aggravated Assault No Firearm",
+            "count": 1
+          },
+          {
+            "type": "Burglary Non-Residential",
+            "count": 1
+          }
+        ],
+        "incidents": [
+          {
+            "lat": 39.9534126350001,
+            "lng": -75.171565986,
+            "type": "Aggravated Assault No Firearm",
+            "weight": 7,
+            "date": "2025-10-28 04:15:00+00",
+            "distance_from_route_m": 4.53556277
+          },
+          {
+            "lat": 39.953702176,
+            "lng": -75.171063311,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-06-17 15:25:00+00",
+            "distance_from_route_m": 30.38290566
+          },
+          {
+            "lat": 39.953702176,
+            "lng": -75.171063311,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-07-01 19:36:00+00",
+            "distance_from_route_m": 30.38290566
+          },
+          {
+            "lat": 39.953702176,
+            "lng": -75.171063311,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-11-17 15:29:00+00",
+            "distance_from_route_m": 30.38290566
+          },
+          {
+            "lat": 39.9534126350001,
+            "lng": -75.171565986,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-06-22 15:21:00+00",
+            "distance_from_route_m": 4.53556277
+          },
+          {
+            "lat": 39.9534029170001,
+            "lng": -75.1711259049999,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-03-26 15:46:00+00",
+            "distance_from_route_m": 3.0071291
+          },
+          {
+            "lat": 39.9534126350001,
+            "lng": -75.171565986,
+            "type": "Burglary Non-Residential",
+            "weight": 3,
+            "date": "2025-05-20 18:27:00+00",
+            "distance_from_route_m": 4.53556277
+          },
+          {
+            "lat": 39.9534126350001,
+            "lng": -75.171565986,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-03-01 19:26:00+00",
+            "distance_from_route_m": 4.53556277
+          },
+          {
+            "lat": 39.9534126350001,
+            "lng": -75.171565986,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-04-07 04:28:00+00",
+            "distance_from_route_m": 4.53556277
+          },
+          {
+            "lat": 39.953702176,
+            "lng": -75.171063311,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-10-05 20:50:00+00",
+            "distance_from_route_m": 30.38290566
+          },
+          {
+            "lat": 39.953702176,
+            "lng": -75.171063311,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-07-07 16:00:00+00",
+            "distance_from_route_m": 30.38290566
+          },
+          {
+            "lat": 39.953702176,
+            "lng": -75.171063311,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-09-09 03:04:00+00",
+            "distance_from_route_m": 30.38290566
+          },
+          {
+            "lat": 39.953702176,
+            "lng": -75.171063311,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-07-19 15:43:00+00",
+            "distance_from_route_m": 30.38290566
+          },
+          {
+            "lat": 39.9534126350001,
+            "lng": -75.171565986,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-08-10 16:42:00+00",
+            "distance_from_route_m": 4.53556277
+          },
+          {
+            "lat": 39.9534126350001,
+            "lng": -75.171565986,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-06-11 00:30:00+00",
+            "distance_from_route_m": 4.53556277
+          },
+          {
+            "lat": 39.953702176,
+            "lng": -75.171063311,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-12-30 05:32:00+00",
+            "distance_from_route_m": 30.38290566
+          },
+          {
+            "lat": 39.95341264,
+            "lng": -75.17156599,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-01-11 19:38:00+00",
+            "distance_from_route_m": 4.53505459
+          },
+          {
+            "lat": 39.95370218,
+            "lng": -75.17106331,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-01-10 18:29:00+00",
+            "distance_from_route_m": 30.38335624
+          }
+        ]
+      },
+      {
+        "center": {
+          "lat": 39.953256,
+          "lng": -75.168226
+        },
+        "radius_m": 50,
+        "incident_count": 9,
+        "total_danger_weight": 33,
+        "severity": "high",
+        "incident_types": [
+          {
+            "type": "Thefts",
+            "count": 4
+          },
+          {
+            "type": "Aggravated Assault No Firearm",
+            "count": 2
+          },
+          {
+            "type": "Other Assaults",
+            "count": 2
+          },
+          {
+            "type": "Burglary Non-Residential",
+            "count": 1
+          }
+        ],
+        "incidents": [
+          {
+            "lat": 39.9532800640001,
+            "lng": -75.168023378,
+            "type": "Aggravated Assault No Firearm",
+            "weight": 7,
+            "date": "2025-12-14 06:41:00+00",
+            "distance_from_route_m": 21.22577598
+          },
+          {
+            "lat": 39.9532800640001,
+            "lng": -75.168023378,
+            "type": "Aggravated Assault No Firearm",
+            "weight": 7,
+            "date": "2025-12-01 00:33:00+00",
+            "distance_from_route_m": 21.22577598
+          },
+          {
+            "lat": 39.952977,
+            "lng": -75.168444,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-01-19 02:13:00+00",
+            "distance_from_route_m": 13.8779766
+          },
+          {
+            "lat": 39.9532800640001,
+            "lng": -75.168023378,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-12-02 16:50:00+00",
+            "distance_from_route_m": 21.22577598
+          },
+          {
+            "lat": 39.9535413630001,
+            "lng": -75.168723542,
+            "type": "Burglary Non-Residential",
+            "weight": 3,
+            "date": "2025-05-31 16:15:00+00",
+            "distance_from_route_m": 40.51496214
+          },
+          {
+            "lat": 39.9532800640001,
+            "lng": -75.168023378,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-07-22 17:26:00+00",
+            "distance_from_route_m": 21.22577598
+          },
+          {
+            "lat": 39.9532800640001,
+            "lng": -75.168023378,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-06-08 02:37:00+00",
+            "distance_from_route_m": 21.22577598
+          },
+          {
+            "lat": 39.952845,
+            "lng": -75.16802559,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-01-16 19:23:00+00",
+            "distance_from_route_m": 26.47227376
+          },
+          {
+            "lat": 39.9535413630001,
+            "lng": -75.168723542,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-05-16 17:43:00+00",
+            "distance_from_route_m": 40.51496214
+          }
+        ]
+      },
+      {
+        "center": {
+          "lat": 39.953893,
+          "lng": -75.176776
+        },
+        "radius_m": 50,
+        "incident_count": 10,
+        "total_danger_weight": 24,
+        "severity": "high",
+        "incident_types": [
+          {
+            "type": "Thefts",
+            "count": 4
+          },
+          {
+            "type": "Theft from Vehicle",
+            "count": 3
+          },
+          {
+            "type": "Motor Vehicle Theft",
+            "count": 2
+          },
+          {
+            "type": "Other Assaults",
+            "count": 1
+          }
+        ],
+        "incidents": [
+          {
+            "lat": 39.953758742,
+            "lng": -75.1769052659999,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-08-21 05:36:00+00",
+            "distance_from_route_m": 42.77826511
+          },
+          {
+            "lat": 39.953758742,
+            "lng": -75.1769052659999,
+            "type": "Motor Vehicle Theft",
+            "weight": 3,
+            "date": "2025-06-19 20:39:00+00",
+            "distance_from_route_m": 42.77826511
+          },
+          {
+            "lat": 39.9540533910001,
+            "lng": -75.176629609,
+            "type": "Motor Vehicle Theft",
+            "weight": 3,
+            "date": "2025-03-06 16:40:00+00",
+            "distance_from_route_m": 8.65379948
+          },
+          {
+            "lat": 39.954009,
+            "lng": -75.176657,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-05-01 19:51:00+00",
+            "distance_from_route_m": 13.9451203
+          },
+          {
+            "lat": 39.95375874,
+            "lng": -75.17690527,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-02-24 04:43:00+00",
+            "distance_from_route_m": 42.77853738
+          },
+          {
+            "lat": 39.95375874,
+            "lng": -75.17690527,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-02-10 20:09:00+00",
+            "distance_from_route_m": 42.77853738
+          },
+          {
+            "lat": 39.954009,
+            "lng": -75.176657,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-10-12 09:35:00+00",
+            "distance_from_route_m": 13.9451203
+          },
+          {
+            "lat": 39.9540533910001,
+            "lng": -75.176629609,
+            "type": "Theft from Vehicle",
+            "weight": 2,
+            "date": "2025-10-15 14:04:00+00",
+            "distance_from_route_m": 8.65379948
+          },
+          {
+            "lat": 39.954009,
+            "lng": -75.176657,
+            "type": "Theft from Vehicle",
+            "weight": 2,
+            "date": "2025-07-11 09:28:00+00",
+            "distance_from_route_m": 13.9451203
+          },
+          {
+            "lat": 39.95375874,
+            "lng": -75.17690527,
+            "type": "Theft from Vehicle",
+            "weight": 2,
+            "date": "2025-01-11 04:53:00+00",
+            "distance_from_route_m": 42.77853738
+          }
+        ]
+      },
+      {
+        "center": {
+          "lat": 39.953238,
+          "lng": -75.170161
+        },
+        "radius_m": 50,
+        "incident_count": 8,
+        "total_danger_weight": 24,
+        "severity": "high",
+        "incident_types": [
+          {
+            "type": "Other Assaults",
+            "count": 3
+          },
+          {
+            "type": "Thefts",
+            "count": 3
+          },
+          {
+            "type": "Motor Vehicle Theft",
+            "count": 2
+          }
+        ],
+        "incidents": [
+          {
+            "lat": 39.953612251,
+            "lng": -75.170364639,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-08-28 14:10:00+00",
+            "distance_from_route_m": 29.55720468
+          },
+          {
+            "lat": 39.9531699280001,
+            "lng": -75.169991298,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-08-26 21:11:00+00",
+            "distance_from_route_m": 15.95956681
+          },
+          {
+            "lat": 39.953173,
+            "lng": -75.1700089999999,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-05-27 23:43:00+00",
+            "distance_from_route_m": 15.60987472
+          },
+          {
+            "lat": 39.953173,
+            "lng": -75.1700089999999,
+            "type": "Motor Vehicle Theft",
+            "weight": 3,
+            "date": "2025-10-10 23:28:00+00",
+            "distance_from_route_m": 15.60987472
+          },
+          {
+            "lat": 39.9532199340001,
+            "lng": -75.169948227,
+            "type": "Motor Vehicle Theft",
+            "weight": 3,
+            "date": "2025-12-24 21:09:00+00",
+            "distance_from_route_m": 10.02504441
+          },
+          {
+            "lat": 39.9531411580001,
+            "lng": -75.170394481,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-03-19 16:26:00+00",
+            "distance_from_route_m": 22.52939599
+          },
+          {
+            "lat": 39.953173,
+            "lng": -75.1700089999999,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-09-03 02:08:00+00",
+            "distance_from_route_m": 15.60987472
+          },
+          {
+            "lat": 39.953242,
+            "lng": -75.17056,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-01-15 17:19:00+00",
+            "distance_from_route_m": 13.61386838
+          }
+        ]
+      },
+      {
+        "center": {
+          "lat": 39.954345,
+          "lng": -75.179333
+        },
+        "radius_m": 50,
+        "incident_count": 6,
+        "total_danger_weight": 21,
+        "severity": "high",
+        "incident_types": [
+          {
+            "type": "Other Assaults",
+            "count": 2
+          },
+          {
+            "type": "Theft from Vehicle",
+            "count": 2
+          },
+          {
+            "type": "Robbery No Firearm",
+            "count": 1
+          },
+          {
+            "type": "Thefts",
+            "count": 1
+          }
+        ],
+        "incidents": [
+          {
+            "lat": 39.9543697920001,
+            "lng": -75.1796186839999,
+            "type": "Robbery No Firearm",
+            "weight": 7,
+            "date": "2025-10-04 22:44:00+00",
+            "distance_from_route_m": 14.0173592
+          },
+          {
+            "lat": 39.9543105600001,
+            "lng": -75.179045958,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-07-09 22:13:00+00",
+            "distance_from_route_m": 12.67238396
+          },
+          {
+            "lat": 39.9544561880001,
+            "lng": -75.180195695,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-08-01 18:32:00+00",
+            "distance_from_route_m": 13.17419463
+          },
+          {
+            "lat": 39.9543105600001,
+            "lng": -75.179045958,
+            "type": "Theft from Vehicle",
+            "weight": 2,
+            "date": "2025-04-29 08:37:00+00",
+            "distance_from_route_m": 12.67238396
+          },
+          {
+            "lat": 39.9543105600001,
+            "lng": -75.179045958,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-08-27 17:34:00+00",
+            "distance_from_route_m": 12.67238396
+          },
+          {
+            "lat": 39.9543105600001,
+            "lng": -75.179045958,
+            "type": "Theft from Vehicle",
+            "weight": 2,
+            "date": "2025-07-23 03:09:00+00",
+            "distance_from_route_m": 12.67238396
+          }
+        ]
+      },
+      {
+        "center": {
+          "lat": 39.954282,
+          "lng": -75.175638
+        },
+        "radius_m": 50,
+        "incident_count": 7,
+        "total_danger_weight": 21,
+        "severity": "high",
+        "incident_types": [
+          {
+            "type": "Thefts",
+            "count": 5
+          },
+          {
+            "type": "Aggravated Assault No Firearm",
+            "count": 1
+          },
+          {
+            "type": "Other Assaults",
+            "count": 1
+          }
+        ],
+        "incidents": [
+          {
+            "lat": 39.954352354,
+            "lng": -75.175362977,
+            "type": "Aggravated Assault No Firearm",
+            "weight": 7,
+            "date": "2025-07-28 18:11:00+00",
+            "distance_from_route_m": 43.3284551
+          },
+          {
+            "lat": 39.9540858350001,
+            "lng": -75.1750076929999,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-09-25 21:37:00+00",
+            "distance_from_route_m": 18.24663078
+          },
+          {
+            "lat": 39.954352354,
+            "lng": -75.175362977,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-12-10 21:35:00+00",
+            "distance_from_route_m": 43.3284551
+          },
+          {
+            "lat": 39.9542771610001,
+            "lng": -75.176122654,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-04-08 22:26:00+00",
+            "distance_from_route_m": 24.50675685
+          },
+          {
+            "lat": 39.9542771610001,
+            "lng": -75.176122654,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-07-06 22:33:00+00",
+            "distance_from_route_m": 24.50675685
+          },
+          {
+            "lat": 39.9542771610001,
+            "lng": -75.176122654,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-12-07 22:20:22+00",
+            "distance_from_route_m": 24.50675685
+          },
+          {
+            "lat": 39.954352354,
+            "lng": -75.175362977,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-12-27 23:41:00+00",
+            "distance_from_route_m": 43.3284551
+          }
+        ]
+      },
+      {
+        "center": {
+          "lat": 39.9534,
+          "lng": -75.169217
+        },
+        "radius_m": 50,
+        "incident_count": 7,
+        "total_danger_weight": 21,
+        "severity": "high",
+        "incident_types": [
+          {
+            "type": "Other Assaults",
+            "count": 3
+          },
+          {
+            "type": "Thefts",
+            "count": 3
+          },
+          {
+            "type": "Motor Vehicle Theft",
+            "count": 1
+          }
+        ],
+        "incidents": [
+          {
+            "lat": 39.9531749340001,
+            "lng": -75.1688732279999,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-12-12 12:25:00+00",
+            "distance_from_route_m": 1.69534106
+          },
+          {
+            "lat": 39.953629989,
+            "lng": -75.169420115,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-10-27 22:58:00+00",
+            "distance_from_route_m": 40.9141647
+          },
+          {
+            "lat": 39.9529859470001,
+            "lng": -75.169155366,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-04-16 20:59:00+00",
+            "distance_from_route_m": 26.1182306
+          },
+          {
+            "lat": 39.953629989,
+            "lng": -75.169420115,
+            "type": "Motor Vehicle Theft",
+            "weight": 3,
+            "date": "2025-08-07 15:55:00+00",
+            "distance_from_route_m": 40.9141647
+          },
+          {
+            "lat": 39.953629989,
+            "lng": -75.169420115,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-05-20 17:29:00+00",
+            "distance_from_route_m": 40.9141647
+          },
+          {
+            "lat": 39.953116966,
+            "lng": -75.168813224,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-03-31 16:00:00+00",
+            "distance_from_route_m": 7.22654902
+          },
+          {
+            "lat": 39.95362999,
+            "lng": -75.16942011,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-01-28 19:23:00+00",
+            "distance_from_route_m": 40.9143438
+          }
+        ]
+      },
+      {
+        "center": {
+          "lat": 39.952607,
+          "lng": -75.166063
+        },
+        "radius_m": 50,
+        "incident_count": 2,
+        "total_danger_weight": 14,
+        "severity": "high",
+        "incident_types": [
+          {
+            "type": "Homicide - Criminal",
+            "count": 1
+          },
+          {
+            "type": "Other Assaults",
+            "count": 1
+          }
+        ],
+        "incidents": [
+          {
+            "lat": 39.952611103,
+            "lng": -75.166063696,
+            "type": "Homicide - Criminal",
+            "weight": 10,
+            "date": "2025-10-17 04:00:00+00",
+            "distance_from_route_m": 19.65384367
+          },
+          {
+            "lat": 39.95260304,
+            "lng": -75.16606192,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-01-02 17:19:00+00",
+            "distance_from_route_m": 20.5147878
+          }
+        ]
+      },
+      {
+        "center": {
+          "lat": 39.953804,
+          "lng": -75.174573
+        },
+        "radius_m": 50,
+        "incident_count": 5,
+        "total_danger_weight": 12,
+        "severity": "high",
+        "incident_types": [
+          {
+            "type": "Thefts",
+            "count": 4
+          },
+          {
+            "type": "Other Assaults",
+            "count": 1
+          }
+        ],
+        "incidents": [
+          {
+            "lat": 39.9542666,
+            "lng": -75.17447619,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-01-24 22:56:00+00",
+            "distance_from_route_m": 45.68251671
+          },
+          {
+            "lat": 39.95366427,
+            "lng": -75.174592929,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-10-04 01:29:00+00",
+            "distance_from_route_m": 21.91218514
+          },
+          {
+            "lat": 39.95366427,
+            "lng": -75.174592929,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-08-15 00:06:00+00",
+            "distance_from_route_m": 21.91218514
+          },
+          {
+            "lat": 39.95366427,
+            "lng": -75.174592929,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-12-07 02:00:26+00",
+            "distance_from_route_m": 21.91218514
+          },
+          {
+            "lat": 39.9537584130001,
+            "lng": -75.174611818,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-05-20 08:17:00+00",
+            "distance_from_route_m": 11.89916206
+          }
+        ]
+      },
+      {
+        "center": {
+          "lat": 39.953638,
+          "lng": -75.175604
+        },
+        "radius_m": 50,
+        "incident_count": 3,
+        "total_danger_weight": 11,
+        "severity": "high",
+        "incident_types": [
+          {
+            "type": "Other Assaults",
+            "count": 2
+          },
+          {
+            "type": "Motor Vehicle Theft",
+            "count": 1
+          }
+        ],
+        "incidents": [
+          {
+            "lat": 39.9535451360001,
+            "lng": -75.175456114,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-04-22 00:07:00+00",
+            "distance_from_route_m": 46.28207271
+          },
+          {
+            "lat": 39.9535222800001,
+            "lng": -75.175273025,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-06-11 13:57:00+00",
+            "distance_from_route_m": 46.33588647
+          },
+          {
+            "lat": 39.9538480040001,
+            "lng": -75.176083267,
+            "type": "Motor Vehicle Theft",
+            "weight": 3,
+            "date": "2025-04-02 19:01:00+00",
+            "distance_from_route_m": 21.89545538
+          }
+        ]
+      },
+      {
+        "center": {
+          "lat": 39.95391,
+          "lng": -75.17819
+        },
+        "radius_m": 50,
+        "incident_count": 1,
+        "total_danger_weight": 4,
+        "severity": "medium",
+        "incident_types": [
+          {
+            "type": "Other Assaults",
+            "count": 1
+          }
+        ],
+        "incidents": [
+          {
+            "lat": 39.95391037,
+            "lng": -75.17819045,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-02-28 16:57:00+00",
+            "distance_from_route_m": 44.89383043
+          }
+        ]
+      },
+      {
+        "center": {
+          "lat": 39.954767,
+          "lng": -75.178513
+        },
+        "radius_m": 50,
+        "incident_count": 1,
+        "total_danger_weight": 4,
+        "severity": "medium",
+        "incident_types": [
+          {
+            "type": "Other Assaults",
+            "count": 1
+          }
+        ],
+        "incidents": [
+          {
+            "lat": 39.9547674560001,
+            "lng": -75.178513239,
+            "type": "Other Assaults",
+            "weight": 4,
+            "date": "2025-03-18 20:04:00+00",
+            "distance_from_route_m": 44.6622947
+          }
+        ]
+      },
+      {
+        "center": {
+          "lat": 39.95276,
+          "lng": -75.167329
+        },
+        "radius_m": 50,
+        "incident_count": 1,
+        "total_danger_weight": 2,
+        "severity": "low",
+        "incident_types": [
+          {
+            "type": "Thefts",
+            "count": 1
+          }
+        ],
+        "incidents": [
+          {
+            "lat": 39.9527599620001,
+            "lng": -75.167329325,
+            "type": "Thefts",
+            "weight": 2,
+            "date": "2025-03-16 14:39:00+00",
+            "distance_from_route_m": 18.18313126
+          }
+        ]
+      }
+    ],
+    "incidents": [
+      {
+        "timestamp": "2025-03-30 22:36:00+00",
+        "crime_type": "Rape",
+        "danger_weight": 10,
+        "incident_lat": 39.9532871920001,
+        "incident_lng": -75.166720009,
+        "distance_from_route_m": 43.59519096
+      },
+      {
+        "timestamp": "2025-10-17 04:00:00+00",
+        "crime_type": "Homicide - Criminal",
+        "danger_weight": 10,
+        "incident_lat": 39.952611103,
+        "incident_lng": -75.166063696,
+        "distance_from_route_m": 19.65384367
+      },
+      {
+        "timestamp": "2025-05-04 05:03:00+00",
+        "crime_type": "Robbery Firearm",
+        "danger_weight": 9,
+        "incident_lat": 39.952577745,
+        "incident_lng": -75.165227939,
+        "distance_from_route_m": 16.58763283
+      },
+      {
+        "timestamp": "2025-05-07 07:08:00+00",
+        "crime_type": "Aggravated Assault Firearm",
+        "danger_weight": 9,
+        "incident_lat": 39.9525108820001,
+        "incident_lng": -75.165168239,
+        "distance_from_route_m": 22.21216911
+      },
+      {
+        "timestamp": "2025-10-23 17:12:00+00",
+        "crime_type": "Aggravated Assault Firearm",
+        "danger_weight": 9,
+        "incident_lat": 39.9535730000001,
+        "incident_lng": -75.173177,
+        "distance_from_route_m": 15.11077404
+      },
+      {
+        "timestamp": "2025-01-13 08:55:00+00",
+        "crime_type": "Arson",
+        "danger_weight": 8,
+        "incident_lat": 39.95301764,
+        "incident_lng": -75.16601519,
+        "distance_from_route_m": 25.58266264
+      },
+      {
+        "timestamp": "2025-08-10 03:07:00+00",
+        "crime_type": "Robbery No Firearm",
+        "danger_weight": 7,
+        "incident_lat": 39.9525780000001,
+        "incident_lng": -75.165227999,
+        "distance_from_route_m": 16.56202471
+      },
+      {
+        "timestamp": "2025-01-31 08:04:00+00",
+        "crime_type": "Aggravated Assault No Firearm",
+        "danger_weight": 7,
+        "incident_lat": 39.95368875,
+        "incident_lng": -75.1731753,
+        "distance_from_route_m": 2.40156371
+      },
+      {
+        "timestamp": "2025-11-21 08:39:00+00",
+        "crime_type": "Aggravated Assault No Firearm",
+        "danger_weight": 7,
+        "incident_lat": 39.9525108820001,
+        "incident_lng": -75.165168239,
+        "distance_from_route_m": 22.21216911
+      },
+      {
+        "timestamp": "2025-12-05 22:51:00+00",
+        "crime_type": "Aggravated Assault No Firearm",
+        "danger_weight": 7,
+        "incident_lat": 39.9525780000001,
+        "incident_lng": -75.165227999,
+        "distance_from_route_m": 16.56202471
+      },
+      {
+        "timestamp": "2025-12-07 17:07:00+00",
+        "crime_type": "Robbery No Firearm",
+        "danger_weight": 7,
+        "incident_lat": 39.9527800000001,
+        "incident_lng": -75.1668569999999,
+        "distance_from_route_m": 9.97065971
+      },
+      {
+        "timestamp": "2025-10-28 04:15:00+00",
+        "crime_type": "Aggravated Assault No Firearm",
+        "danger_weight": 7,
+        "incident_lat": 39.9534126350001,
+        "incident_lng": -75.171565986,
+        "distance_from_route_m": 4.53556277
+      },
+      {
+        "timestamp": "2025-10-04 22:44:00+00",
+        "crime_type": "Robbery No Firearm",
+        "danger_weight": 7,
+        "incident_lat": 39.9543697920001,
+        "incident_lng": -75.1796186839999,
+        "distance_from_route_m": 14.0173592
+      },
+      {
+        "timestamp": "2025-03-23 17:22:00+00",
+        "crime_type": "Aggravated Assault No Firearm",
+        "danger_weight": 7,
+        "incident_lat": 39.9525790000001,
+        "incident_lng": -75.165227,
+        "distance_from_route_m": 16.43099829
+      },
+      {
+        "timestamp": "2025-07-14 20:54:00+00",
+        "crime_type": "Aggravated Assault No Firearm",
+        "danger_weight": 7,
+        "incident_lat": 39.9525780000001,
+        "incident_lng": -75.165227999,
+        "distance_from_route_m": 16.56202471
+      },
+      {
+        "timestamp": "2025-07-13 12:05:00+00",
+        "crime_type": "Robbery No Firearm",
+        "danger_weight": 7,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-11-15 01:00:00+00",
+        "crime_type": "Robbery No Firearm",
+        "danger_weight": 7,
+        "incident_lat": 39.9525108820001,
+        "incident_lng": -75.165168239,
+        "distance_from_route_m": 22.21216911
+      },
+      {
+        "timestamp": "2025-02-23 05:58:00+00",
+        "crime_type": "Robbery No Firearm",
+        "danger_weight": 7,
+        "incident_lat": 39.95257774,
+        "incident_lng": -75.16522794,
+        "distance_from_route_m": 16.58818892
+      },
+      {
+        "timestamp": "2025-04-06 07:22:00+00",
+        "crime_type": "Aggravated Assault No Firearm",
+        "danger_weight": 7,
+        "incident_lat": 39.9525393540001,
+        "incident_lng": -75.1652191809999,
+        "distance_from_route_m": 20.44983175
+      },
+      {
+        "timestamp": "2025-01-05 23:23:00+00",
+        "crime_type": "Robbery No Firearm",
+        "danger_weight": 7,
+        "incident_lat": 39.95253935,
+        "incident_lng": -75.16521918,
+        "distance_from_route_m": 20.450232
+      },
+      {
+        "timestamp": "2025-02-14 23:37:00+00",
+        "crime_type": "Aggravated Assault No Firearm",
+        "danger_weight": 7,
+        "incident_lat": 39.95262241,
+        "incident_lng": -75.1652029,
+        "distance_from_route_m": 11.22082741
+      },
+      {
+        "timestamp": "2025-07-28 18:11:00+00",
+        "crime_type": "Aggravated Assault No Firearm",
+        "danger_weight": 7,
+        "incident_lat": 39.954352354,
+        "incident_lng": -75.175362977,
+        "distance_from_route_m": 43.3284551
+      },
+      {
+        "timestamp": "2025-05-10 18:45:00+00",
+        "crime_type": "Aggravated Assault No Firearm",
+        "danger_weight": 7,
+        "incident_lat": 39.9525108820001,
+        "incident_lng": -75.165168239,
+        "distance_from_route_m": 22.21216911
+      },
+      {
+        "timestamp": "2025-12-14 06:41:00+00",
+        "crime_type": "Aggravated Assault No Firearm",
+        "danger_weight": 7,
+        "incident_lat": 39.9532800640001,
+        "incident_lng": -75.168023378,
+        "distance_from_route_m": 21.22577598
+      },
+      {
+        "timestamp": "2025-12-23 06:17:00+00",
+        "crime_type": "Robbery No Firearm",
+        "danger_weight": 7,
+        "incident_lat": 39.9525780000001,
+        "incident_lng": -75.165227999,
+        "distance_from_route_m": 16.56202471
+      },
+      {
+        "timestamp": "2025-03-26 15:02:00+00",
+        "crime_type": "Robbery No Firearm",
+        "danger_weight": 7,
+        "incident_lat": 39.9525790000001,
+        "incident_lng": -75.165227,
+        "distance_from_route_m": 16.43099829
+      },
+      {
+        "timestamp": "2025-12-01 00:33:00+00",
+        "crime_type": "Aggravated Assault No Firearm",
+        "danger_weight": 7,
+        "incident_lat": 39.9532800640001,
+        "incident_lng": -75.168023378,
+        "distance_from_route_m": 21.22577598
+      },
+      {
+        "timestamp": "2025-11-19 05:00:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9525108820001,
+        "incident_lng": -75.165168239,
+        "distance_from_route_m": 22.21216911
+      },
+      {
+        "timestamp": "2025-01-19 02:13:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.952977,
+        "incident_lng": -75.168444,
+        "distance_from_route_m": 13.8779766
+      },
+      {
+        "timestamp": "2025-10-31 13:49:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9526224100001,
+        "incident_lng": -75.1652028999999,
+        "distance_from_route_m": 11.2208274
+      },
+      {
+        "timestamp": "2025-01-24 22:56:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9542666,
+        "incident_lng": -75.17447619,
+        "distance_from_route_m": 45.68251671
+      },
+      {
+        "timestamp": "2025-01-02 17:19:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.95260304,
+        "incident_lng": -75.16606192,
+        "distance_from_route_m": 20.5147878
+      },
+      {
+        "timestamp": "2025-07-07 16:35:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9525780000001,
+        "incident_lng": -75.165227999,
+        "distance_from_route_m": 16.56202471
+      },
+      {
+        "timestamp": "2025-04-22 00:07:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9535451360001,
+        "incident_lng": -75.175456114,
+        "distance_from_route_m": 46.28207271
+      },
+      {
+        "timestamp": "2025-09-25 21:37:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9540858350001,
+        "incident_lng": -75.1750076929999,
+        "distance_from_route_m": 18.24663078
+      },
+      {
+        "timestamp": "2025-10-06 00:06:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9531711990001,
+        "incident_lng": -75.16733191,
+        "distance_from_route_m": 24.28722332
+      },
+      {
+        "timestamp": "2025-03-31 22:06:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9525790000001,
+        "incident_lng": -75.165227,
+        "distance_from_route_m": 16.43099829
+      },
+      {
+        "timestamp": "2025-06-17 15:25:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.953702176,
+        "incident_lng": -75.171063311,
+        "distance_from_route_m": 30.38290566
+      },
+      {
+        "timestamp": "2025-07-01 19:36:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.953702176,
+        "incident_lng": -75.171063311,
+        "distance_from_route_m": 30.38290566
+      },
+      {
+        "timestamp": "2025-02-28 16:57:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.95391037,
+        "incident_lng": -75.17819045,
+        "distance_from_route_m": 44.89383043
+      },
+      {
+        "timestamp": "2025-08-30 04:16:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9525108820001,
+        "incident_lng": -75.165168239,
+        "distance_from_route_m": 22.21216911
+      },
+      {
+        "timestamp": "2025-02-11 02:01:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.952578,
+        "incident_lng": -75.165228,
+        "distance_from_route_m": 16.56204951
+      },
+      {
+        "timestamp": "2025-05-03 05:14:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9525780000001,
+        "incident_lng": -75.165227999,
+        "distance_from_route_m": 16.56202471
+      },
+      {
+        "timestamp": "2025-03-20 13:23:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9527810000001,
+        "incident_lng": -75.1668559999999,
+        "distance_from_route_m": 9.91136493
+      },
+      {
+        "timestamp": "2025-11-17 15:29:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.953702176,
+        "incident_lng": -75.171063311,
+        "distance_from_route_m": 30.38290566
+      },
+      {
+        "timestamp": "2025-06-22 15:21:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9534126350001,
+        "incident_lng": -75.171565986,
+        "distance_from_route_m": 4.53556277
+      },
+      {
+        "timestamp": "2025-11-03 23:31:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9525108820001,
+        "incident_lng": -75.165168239,
+        "distance_from_route_m": 22.21216911
+      },
+      {
+        "timestamp": "2025-07-09 22:13:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9543105600001,
+        "incident_lng": -75.179045958,
+        "distance_from_route_m": 12.67238396
+      },
+      {
+        "timestamp": "2025-08-21 05:36:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.953758742,
+        "incident_lng": -75.1769052659999,
+        "distance_from_route_m": 42.77826511
+      },
+      {
+        "timestamp": "2025-11-13 22:21:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9525780000001,
+        "incident_lng": -75.165227999,
+        "distance_from_route_m": 16.56202471
+      },
+      {
+        "timestamp": "2025-10-22 02:47:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-07-24 21:06:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9535730000001,
+        "incident_lng": -75.173177,
+        "distance_from_route_m": 15.11077404
+      },
+      {
+        "timestamp": "2025-12-12 12:25:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9531749340001,
+        "incident_lng": -75.1688732279999,
+        "distance_from_route_m": 1.69534106
+      },
+      {
+        "timestamp": "2025-10-27 22:58:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.953629989,
+        "incident_lng": -75.169420115,
+        "distance_from_route_m": 40.9141647
+      },
+      {
+        "timestamp": "2025-03-21 16:12:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9527810000001,
+        "incident_lng": -75.1668559999999,
+        "distance_from_route_m": 9.91136493
+      },
+      {
+        "timestamp": "2025-06-12 18:15:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9525780000001,
+        "incident_lng": -75.165227999,
+        "distance_from_route_m": 16.56202471
+      },
+      {
+        "timestamp": "2025-02-14 00:04:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.95301764,
+        "incident_lng": -75.16601519,
+        "distance_from_route_m": 25.58266264
+      },
+      {
+        "timestamp": "2025-07-01 20:53:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9541641260001,
+        "incident_lng": -75.1736769039999,
+        "distance_from_route_m": 46.06472257
+      },
+      {
+        "timestamp": "2025-02-14 17:09:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.95301764,
+        "incident_lng": -75.16601519,
+        "distance_from_route_m": 25.58266264
+      },
+      {
+        "timestamp": "2025-01-27 02:30:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.95262241,
+        "incident_lng": -75.1652029,
+        "distance_from_route_m": 11.22082741
+      },
+      {
+        "timestamp": "2025-08-28 14:10:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.953612251,
+        "incident_lng": -75.170364639,
+        "distance_from_route_m": 29.55720468
+      },
+      {
+        "timestamp": "2025-01-06 04:23:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.95257774,
+        "incident_lng": -75.16522794,
+        "distance_from_route_m": 16.58818892
+      },
+      {
+        "timestamp": "2025-10-28 13:38:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.953017641,
+        "incident_lng": -75.166015187,
+        "distance_from_route_m": 25.58281205
+      },
+      {
+        "timestamp": "2025-04-16 20:59:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9529859470001,
+        "incident_lng": -75.169155366,
+        "distance_from_route_m": 26.1182306
+      },
+      {
+        "timestamp": "2025-12-02 16:50:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9532800640001,
+        "incident_lng": -75.168023378,
+        "distance_from_route_m": 21.22577598
+      },
+      {
+        "timestamp": "2025-05-06 18:42:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9525108820001,
+        "incident_lng": -75.165168239,
+        "distance_from_route_m": 22.21216911
+      },
+      {
+        "timestamp": "2025-08-26 21:11:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9531699280001,
+        "incident_lng": -75.169991298,
+        "distance_from_route_m": 15.95956681
+      },
+      {
+        "timestamp": "2025-07-03 20:54:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9525780000001,
+        "incident_lng": -75.165227999,
+        "distance_from_route_m": 16.56202471
+      },
+      {
+        "timestamp": "2025-10-08 20:04:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9525108820001,
+        "incident_lng": -75.165168239,
+        "distance_from_route_m": 22.21216911
+      },
+      {
+        "timestamp": "2025-06-11 13:57:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9535222800001,
+        "incident_lng": -75.175273025,
+        "distance_from_route_m": 46.33588647
+      },
+      {
+        "timestamp": "2025-08-08 17:13:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9525108820001,
+        "incident_lng": -75.165168239,
+        "distance_from_route_m": 22.21216911
+      },
+      {
+        "timestamp": "2025-04-17 18:55:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.952577745,
+        "incident_lng": -75.165227939,
+        "distance_from_route_m": 16.58763283
+      },
+      {
+        "timestamp": "2025-10-16 18:48:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9526224100001,
+        "incident_lng": -75.1652028999999,
+        "distance_from_route_m": 11.2208274
+      },
+      {
+        "timestamp": "2025-06-09 21:53:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9525780000001,
+        "incident_lng": -75.165227999,
+        "distance_from_route_m": 16.56202471
+      },
+      {
+        "timestamp": "2025-05-27 23:43:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.953173,
+        "incident_lng": -75.1700089999999,
+        "distance_from_route_m": 15.60987472
+      },
+      {
+        "timestamp": "2025-07-10 15:43:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9525108820001,
+        "incident_lng": -75.165168239,
+        "distance_from_route_m": 22.21216911
+      },
+      {
+        "timestamp": "2025-06-12 20:19:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9525780000001,
+        "incident_lng": -75.165227999,
+        "distance_from_route_m": 16.56202471
+      },
+      {
+        "timestamp": "2025-06-23 21:30:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9525780000001,
+        "incident_lng": -75.165227999,
+        "distance_from_route_m": 16.56202471
+      },
+      {
+        "timestamp": "2025-05-31 16:51:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.953017641,
+        "incident_lng": -75.166015187,
+        "distance_from_route_m": 25.58281205
+      },
+      {
+        "timestamp": "2025-08-01 18:32:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9544561880001,
+        "incident_lng": -75.180195695,
+        "distance_from_route_m": 13.17419463
+      },
+      {
+        "timestamp": "2025-07-11 02:15:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9525108820001,
+        "incident_lng": -75.165168239,
+        "distance_from_route_m": 22.21216911
+      },
+      {
+        "timestamp": "2025-03-26 15:46:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9534029170001,
+        "incident_lng": -75.1711259049999,
+        "distance_from_route_m": 3.0071291
+      },
+      {
+        "timestamp": "2025-03-18 20:04:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9547674560001,
+        "incident_lng": -75.178513239,
+        "distance_from_route_m": 44.6622947
+      },
+      {
+        "timestamp": "2025-03-19 20:12:00+00",
+        "crime_type": "Other Assaults",
+        "danger_weight": 4,
+        "incident_lat": 39.9525790000001,
+        "incident_lng": -75.165227,
+        "distance_from_route_m": 16.43099829
+      },
+      {
+        "timestamp": "2025-09-09 17:16:00+00",
+        "crime_type": "Motor Vehicle Theft",
+        "danger_weight": 3,
+        "incident_lat": 39.9529371310001,
+        "incident_lng": -75.167380932,
+        "distance_from_route_m": 0.56216411
+      },
+      {
+        "timestamp": "2025-10-10 23:28:00+00",
+        "crime_type": "Motor Vehicle Theft",
+        "danger_weight": 3,
+        "incident_lat": 39.953173,
+        "incident_lng": -75.1700089999999,
+        "distance_from_route_m": 15.60987472
+      },
+      {
+        "timestamp": "2025-05-31 16:15:00+00",
+        "crime_type": "Burglary Non-Residential",
+        "danger_weight": 3,
+        "incident_lat": 39.9535413630001,
+        "incident_lng": -75.168723542,
+        "distance_from_route_m": 40.51496214
+      },
+      {
+        "timestamp": "2025-06-19 20:39:00+00",
+        "crime_type": "Motor Vehicle Theft",
+        "danger_weight": 3,
+        "incident_lat": 39.953758742,
+        "incident_lng": -75.1769052659999,
+        "distance_from_route_m": 42.77826511
+      },
+      {
+        "timestamp": "2025-08-07 15:55:00+00",
+        "crime_type": "Motor Vehicle Theft",
+        "danger_weight": 3,
+        "incident_lat": 39.953629989,
+        "incident_lng": -75.169420115,
+        "distance_from_route_m": 40.9141647
+      },
+      {
+        "timestamp": "2025-04-02 19:01:00+00",
+        "crime_type": "Motor Vehicle Theft",
+        "danger_weight": 3,
+        "incident_lat": 39.9538480040001,
+        "incident_lng": -75.176083267,
+        "distance_from_route_m": 21.89545538
+      },
+      {
+        "timestamp": "2025-03-06 16:40:00+00",
+        "crime_type": "Motor Vehicle Theft",
+        "danger_weight": 3,
+        "incident_lat": 39.9540533910001,
+        "incident_lng": -75.176629609,
+        "distance_from_route_m": 8.65379948
+      },
+      {
+        "timestamp": "2025-12-24 21:09:00+00",
+        "crime_type": "Motor Vehicle Theft",
+        "danger_weight": 3,
+        "incident_lat": 39.9532199340001,
+        "incident_lng": -75.169948227,
+        "distance_from_route_m": 10.02504441
+      },
+      {
+        "timestamp": "2025-05-20 18:27:00+00",
+        "crime_type": "Burglary Non-Residential",
+        "danger_weight": 3,
+        "incident_lat": 39.9534126350001,
+        "incident_lng": -75.171565986,
+        "distance_from_route_m": 4.53556277
+      },
+      {
+        "timestamp": "2025-01-23 04:50:00+00",
+        "crime_type": "Burglary Non-Residential",
+        "danger_weight": 3,
+        "incident_lat": 39.95301764,
+        "incident_lng": -75.16601519,
+        "distance_from_route_m": 25.58266264
+      },
+      {
+        "timestamp": "2025-03-01 19:26:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9534126350001,
+        "incident_lng": -75.171565986,
+        "distance_from_route_m": 4.53556277
+      },
+      {
+        "timestamp": "2025-07-30 18:04:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-08-21 20:27:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-12-08 23:06:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9525108820001,
+        "incident_lng": -75.165168239,
+        "distance_from_route_m": 22.21216911
+      },
+      {
+        "timestamp": "2025-03-19 16:26:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9531411580001,
+        "incident_lng": -75.170394481,
+        "distance_from_route_m": 22.52939599
+      },
+      {
+        "timestamp": "2025-06-04 16:08:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9527800000001,
+        "incident_lng": -75.1668569999999,
+        "distance_from_route_m": 9.97065971
+      },
+      {
+        "timestamp": "2025-05-25 14:26:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-05-16 12:09:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-04-07 04:28:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9534126350001,
+        "incident_lng": -75.171565986,
+        "distance_from_route_m": 4.53556277
+      },
+      {
+        "timestamp": "2025-07-22 23:00:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-07-12 16:17:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-07-22 17:26:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9532800640001,
+        "incident_lng": -75.168023378,
+        "distance_from_route_m": 21.22577598
+      },
+      {
+        "timestamp": "2025-08-11 19:42:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9531711990001,
+        "incident_lng": -75.16733191,
+        "distance_from_route_m": 24.28722332
+      },
+      {
+        "timestamp": "2025-09-12 00:02:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9525780000001,
+        "incident_lng": -75.165227999,
+        "distance_from_route_m": 16.56202471
+      },
+      {
+        "timestamp": "2025-12-24 07:52:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.952577934,
+        "incident_lng": -75.1652262279999,
+        "distance_from_route_m": 16.52512846
+      },
+      {
+        "timestamp": "2025-12-10 21:35:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.954352354,
+        "incident_lng": -75.175362977,
+        "distance_from_route_m": 43.3284551
+      },
+      {
+        "timestamp": "2025-04-08 22:26:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9542771610001,
+        "incident_lng": -75.176122654,
+        "distance_from_route_m": 24.50675685
+      },
+      {
+        "timestamp": "2025-04-09 01:54:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9527801200001,
+        "incident_lng": -75.1668574939999,
+        "distance_from_route_m": 9.93966488
+      },
+      {
+        "timestamp": "2025-04-29 08:37:00+00",
+        "crime_type": "Theft from Vehicle",
+        "danger_weight": 2,
+        "incident_lat": 39.9543105600001,
+        "incident_lng": -75.179045958,
+        "distance_from_route_m": 12.67238396
+      },
+      {
+        "timestamp": "2025-09-02 20:10:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-06-26 07:13:00+00",
+        "crime_type": "Theft from Vehicle",
+        "danger_weight": 2,
+        "incident_lat": 39.9525108820001,
+        "incident_lng": -75.165168239,
+        "distance_from_route_m": 22.21216911
+      },
+      {
+        "timestamp": "2025-10-04 01:29:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.95366427,
+        "incident_lng": -75.174592929,
+        "distance_from_route_m": 21.91218514
+      },
+      {
+        "timestamp": "2025-09-04 04:45:00+00",
+        "crime_type": "Theft from Vehicle",
+        "danger_weight": 2,
+        "incident_lat": 39.9525780000001,
+        "incident_lng": -75.165227999,
+        "distance_from_route_m": 16.56202471
+      },
+      {
+        "timestamp": "2025-06-08 02:37:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9532800640001,
+        "incident_lng": -75.168023378,
+        "distance_from_route_m": 21.22577598
+      },
+      {
+        "timestamp": "2025-07-25 16:43:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-08-15 00:06:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.95366427,
+        "incident_lng": -75.174592929,
+        "distance_from_route_m": 21.91218514
+      },
+      {
+        "timestamp": "2025-09-05 01:01:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-07-06 22:33:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9542771610001,
+        "incident_lng": -75.176122654,
+        "distance_from_route_m": 24.50675685
+      },
+      {
+        "timestamp": "2025-05-01 21:40:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9525780000001,
+        "incident_lng": -75.165227999,
+        "distance_from_route_m": 16.56202471
+      },
+      {
+        "timestamp": "2025-05-01 19:51:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.954009,
+        "incident_lng": -75.176657,
+        "distance_from_route_m": 13.9451203
+      },
+      {
+        "timestamp": "2025-07-16 15:00:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-07-17 13:01:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-05-20 17:29:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.953629989,
+        "incident_lng": -75.169420115,
+        "distance_from_route_m": 40.9141647
+      },
+      {
+        "timestamp": "2025-10-05 20:50:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.953702176,
+        "incident_lng": -75.171063311,
+        "distance_from_route_m": 30.38290566
+      },
+      {
+        "timestamp": "2025-07-07 16:00:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.953702176,
+        "incident_lng": -75.171063311,
+        "distance_from_route_m": 30.38290566
+      },
+      {
+        "timestamp": "2025-08-27 17:34:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9543105600001,
+        "incident_lng": -75.179045958,
+        "distance_from_route_m": 12.67238396
+      },
+      {
+        "timestamp": "2025-10-30 01:29:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.953638934,
+        "incident_lng": -75.172534226,
+        "distance_from_route_m": 5.43211868
+      },
+      {
+        "timestamp": "2025-07-09 13:16:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-02-24 04:43:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.95375874,
+        "incident_lng": -75.17690527,
+        "distance_from_route_m": 42.77853738
+      },
+      {
+        "timestamp": "2025-02-16 21:50:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.95262241,
+        "incident_lng": -75.1652029,
+        "distance_from_route_m": 11.22082741
+      },
+      {
+        "timestamp": "2025-02-10 20:09:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.95375874,
+        "incident_lng": -75.17690527,
+        "distance_from_route_m": 42.77853738
+      },
+      {
+        "timestamp": "2025-01-14 19:04:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.95388172,
+        "incident_lng": -75.17264175,
+        "distance_from_route_m": 30.19578464
+      },
+      {
+        "timestamp": "2025-01-29 22:51:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.95262241,
+        "incident_lng": -75.1652029,
+        "distance_from_route_m": 11.22082741
+      },
+      {
+        "timestamp": "2025-01-16 19:23:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.952845,
+        "incident_lng": -75.16802559,
+        "distance_from_route_m": 26.47227376
+      },
+      {
+        "timestamp": "2025-02-13 18:12:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.95388172,
+        "incident_lng": -75.17264175,
+        "distance_from_route_m": 30.19578464
+      },
+      {
+        "timestamp": "2025-02-16 16:05:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.95388172,
+        "incident_lng": -75.17264175,
+        "distance_from_route_m": 30.19578464
+      },
+      {
+        "timestamp": "2025-02-11 13:36:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.95388172,
+        "incident_lng": -75.17264175,
+        "distance_from_route_m": 30.19578464
+      },
+      {
+        "timestamp": "2025-01-06 14:06:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.95388172,
+        "incident_lng": -75.17264175,
+        "distance_from_route_m": 30.19578464
+      },
+      {
+        "timestamp": "2025-12-07 02:00:26+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.95366427,
+        "incident_lng": -75.174592929,
+        "distance_from_route_m": 21.91218514
+      },
+      {
+        "timestamp": "2025-06-11 15:59:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9525780000001,
+        "incident_lng": -75.165227999,
+        "distance_from_route_m": 16.56202471
+      },
+      {
+        "timestamp": "2025-08-29 13:40:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-09-09 03:04:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.953702176,
+        "incident_lng": -75.171063311,
+        "distance_from_route_m": 30.38290566
+      },
+      {
+        "timestamp": "2025-07-19 15:43:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.953702176,
+        "incident_lng": -75.171063311,
+        "distance_from_route_m": 30.38290566
+      },
+      {
+        "timestamp": "2025-08-21 13:10:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-12-07 22:20:22+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9542771610001,
+        "incident_lng": -75.176122654,
+        "distance_from_route_m": 24.50675685
+      },
+      {
+        "timestamp": "2025-04-25 18:23:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9525393540001,
+        "incident_lng": -75.1652191809999,
+        "distance_from_route_m": 20.44983175
+      },
+      {
+        "timestamp": "2025-10-22 16:26:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-10-22 18:30:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-10-12 09:35:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.954009,
+        "incident_lng": -75.176657,
+        "distance_from_route_m": 13.9451203
+      },
+      {
+        "timestamp": "2025-08-10 16:42:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9534126350001,
+        "incident_lng": -75.171565986,
+        "distance_from_route_m": 4.53556277
+      },
+      {
+        "timestamp": "2025-07-11 14:31:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-03-16 14:39:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9527599620001,
+        "incident_lng": -75.167329325,
+        "distance_from_route_m": 18.18313126
+      },
+      {
+        "timestamp": "2025-03-19 00:32:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.952577745,
+        "incident_lng": -75.165227939,
+        "distance_from_route_m": 16.58763283
+      },
+      {
+        "timestamp": "2025-03-19 03:12:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.952577745,
+        "incident_lng": -75.165227939,
+        "distance_from_route_m": 16.58763283
+      },
+      {
+        "timestamp": "2025-08-22 18:19:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-07-23 03:09:00+00",
+        "crime_type": "Theft from Vehicle",
+        "danger_weight": 2,
+        "incident_lat": 39.9543105600001,
+        "incident_lng": -75.179045958,
+        "distance_from_route_m": 12.67238396
+      },
+      {
+        "timestamp": "2025-05-16 17:43:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9535413630001,
+        "incident_lng": -75.168723542,
+        "distance_from_route_m": 40.51496214
+      },
+      {
+        "timestamp": "2025-06-24 19:05:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-12-24 02:55:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-08-23 21:24:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-09-02 21:39:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-09-03 02:08:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.953173,
+        "incident_lng": -75.1700089999999,
+        "distance_from_route_m": 15.60987472
+      },
+      {
+        "timestamp": "2025-05-27 14:42:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-10-03 20:03:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9525780000001,
+        "incident_lng": -75.165227999,
+        "distance_from_route_m": 16.56202471
+      },
+      {
+        "timestamp": "2025-10-15 14:04:00+00",
+        "crime_type": "Theft from Vehicle",
+        "danger_weight": 2,
+        "incident_lat": 39.9540533910001,
+        "incident_lng": -75.176629609,
+        "distance_from_route_m": 8.65379948
+      },
+      {
+        "timestamp": "2025-08-05 12:06:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-05-20 08:17:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9537584130001,
+        "incident_lng": -75.174611818,
+        "distance_from_route_m": 11.89916206
+      },
+      {
+        "timestamp": "2025-03-31 16:00:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.953116966,
+        "incident_lng": -75.168813224,
+        "distance_from_route_m": 7.22654902
+      },
+      {
+        "timestamp": "2025-07-06 16:04:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-03-05 16:53:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.952764523,
+        "incident_lng": -75.166842888,
+        "distance_from_route_m": 12.05295684
+      },
+      {
+        "timestamp": "2025-07-07 16:58:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-12-27 23:41:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.954352354,
+        "incident_lng": -75.175362977,
+        "distance_from_route_m": 43.3284551
+      },
+      {
+        "timestamp": "2025-06-10 16:23:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-08-16 15:34:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-08-16 16:47:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-08-07 11:10:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-06-11 00:30:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9534126350001,
+        "incident_lng": -75.171565986,
+        "distance_from_route_m": 4.53556277
+      },
+      {
+        "timestamp": "2025-09-26 13:51:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-09-16 16:09:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-07-18 16:53:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-08-28 22:56:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9525780000001,
+        "incident_lng": -75.165227999,
+        "distance_from_route_m": 16.56202471
+      },
+      {
+        "timestamp": "2025-12-30 05:32:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.953702176,
+        "incident_lng": -75.171063311,
+        "distance_from_route_m": 30.38290566
+      },
+      {
+        "timestamp": "2025-06-01 14:49:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-12-05 03:28:00+00",
+        "crime_type": "Theft from Vehicle",
+        "danger_weight": 2,
+        "incident_lat": 39.9532871920001,
+        "incident_lng": -75.166720009,
+        "distance_from_route_m": 43.59519096
+      },
+      {
+        "timestamp": "2025-07-11 09:28:00+00",
+        "crime_type": "Theft from Vehicle",
+        "danger_weight": 2,
+        "incident_lat": 39.954009,
+        "incident_lng": -75.176657,
+        "distance_from_route_m": 13.9451203
+      },
+      {
+        "timestamp": "2025-06-03 12:25:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.9538817150001,
+        "incident_lng": -75.172641746,
+        "distance_from_route_m": 30.19531188
+      },
+      {
+        "timestamp": "2025-01-11 19:38:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.95341264,
+        "incident_lng": -75.17156599,
+        "distance_from_route_m": 4.53505459
+      },
+      {
+        "timestamp": "2025-01-15 17:19:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.953242,
+        "incident_lng": -75.17056,
+        "distance_from_route_m": 13.61386838
+      },
+      {
+        "timestamp": "2025-01-10 18:29:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.95370218,
+        "incident_lng": -75.17106331,
+        "distance_from_route_m": 30.38335624
+      },
+      {
+        "timestamp": "2025-01-28 19:23:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.95362999,
+        "incident_lng": -75.16942011,
+        "distance_from_route_m": 40.9143438
+      },
+      {
+        "timestamp": "2025-01-05 14:51:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.95388172,
+        "incident_lng": -75.17264175,
+        "distance_from_route_m": 30.19578464
+      },
+      {
+        "timestamp": "2025-01-11 04:53:00+00",
+        "crime_type": "Theft from Vehicle",
+        "danger_weight": 2,
+        "incident_lat": 39.95375874,
+        "incident_lng": -75.17690527,
+        "distance_from_route_m": 42.77853738
+      },
+      {
+        "timestamp": "2025-02-16 15:42:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.95388172,
+        "incident_lng": -75.17264175,
+        "distance_from_route_m": 30.19578464
+      },
+      {
+        "timestamp": "2025-01-16 12:57:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.95388172,
+        "incident_lng": -75.17264175,
+        "distance_from_route_m": 30.19578464
+      },
+      {
+        "timestamp": "2025-01-16 15:26:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.952782,
+        "incident_lng": -75.166857,
+        "distance_from_route_m": 9.77334396
+      },
+      {
+        "timestamp": "2025-01-31 14:27:00+00",
+        "crime_type": "Thefts",
+        "danger_weight": 2,
+        "incident_lat": 39.95388172,
+        "incident_lng": -75.17264175,
+        "distance_from_route_m": 30.19578464
+      }
+    ]
+  },
+  "transit": {
+    "available": true,
+    "transport_filter": "all",
+    "total_stops_found": 341,
+    "stops_returned": 8,
+    "closest_regional_rail": {
+      "name": "30th Street Station",
+      "septa_id": "90004",
+      "distance_miles": 0.045,
+      "coordinates": {
+        "lat": 39.9566667,
+        "lng": -75.1816667
+      }
+    },
+    "stops": [
+      {
+        "rank": 1,
+        "name": "30th St & Market St",
+        "type": "Bus",
+        "type_raw": "bus_stops",
+        "septa_id": "1537",
+        "coordinates": {
+          "lat": 39.955437,
+          "lng": -75.183237
+        },
+        "haversine_miles": 0.083,
+        "access": {
+          "walk": {
+            "available": true,
+            "distance_m": 127.0,
+            "distance_display": "417 ft (127 m)",
+            "duration_sec": 115,
+            "duration_display": "1 min"
+          },
+          "drive": {
+            "available": true,
+            "distance_m": 283.0,
+            "distance_display": "928 ft (283 m)",
+            "duration_sec": 93,
+            "duration_display": "1 min"
+          }
+        },
+        "ride_to_destination": {
+          "duration_sec": 588,
+          "duration_display": "9 min",
+          "distance_m": 1735.0,
+          "distance_display": "1.08 mi",
+          "first_departure": "5:30 PM EDT",
+          "last_arrival": "5:39 PM EDT",
+          "segments": [
+            "T4: 5:30 PM EDT → 5:39 PM EDT"
+          ]
+        },
+        "schedule_info": "Bus 1: Route 17 → Broad-Pattison · timetable offset 0 min (negative = early, SEPTA)\nBus 2: Route 33 → 23rd-Venango · timetable offset 0 min (negative = early, SEPTA)\nBus 3: Route 44 → Ardmore via Montgomery Ave · timetable offset 0 min (negative = early, SEPTA)\nBus 4: Route 38 → Wissahickon Transit Center · timetable offset 0 min (negative = early, SEPTA)",
+        "next_vehicle_eta": "Next vehicle here in ~< 1 min (~5:26 PM EDT) · Route 17 → Broad-Pattison · delay 0 min vs timetable"
+      },
+      {
+        "rank": 2,
+        "name": "JFK Blvd & 30th St",
+        "type": "Bus",
+        "type_raw": "bus_stops",
+        "septa_id": "28325",
+        "coordinates": {
+          "lat": 39.955829,
+          "lng": -75.183341
+        },
+        "haversine_miles": 0.078,
+        "access": {
+          "walk": {
+            "available": true,
+            "distance_m": 137.0,
+            "distance_display": "449 ft (137 m)",
+            "duration_sec": 123,
+            "duration_display": "2 min"
+          },
+          "drive": {
+            "available": true,
+            "distance_m": 771.0,
+            "distance_display": "2530 ft (771 m)",
+            "duration_sec": 172,
+            "duration_display": "2 min"
+          }
+        },
+        "ride_to_destination": {
+          "duration_sec": 631,
+          "duration_display": "10 min",
+          "distance_m": 1789.0,
+          "distance_display": "1.11 mi",
+          "first_departure": "5:30 PM EDT",
+          "last_arrival": "5:39 PM EDT",
+          "segments": [
+            "T4: 5:30 PM EDT → 5:39 PM EDT"
+          ]
+        },
+        "schedule_info": "Bus 1: Route 77 → Chestnut Hill via Jenkintown · timetable offset 0 min (negative = early, SEPTA)\nBus 2: Route 113 → Darby Transit Center · timetable offset 0 min (negative = early, SEPTA)\nBus 3: Route 33 → 23rd-Venango · timetable offset 2 min (negative = early, SEPTA)\nBus 4: Route 82 → Wissahickon Transit Center · timetable offset 3 min (negative = early, SEPTA)",
+        "next_vehicle_eta": "Next vehicle here in ~< 1 min (~5:26 PM EDT) · Route 77 → Chestnut Hill via Jenkintown · delay 0 min vs timetable"
+      },
+      {
+        "rank": 3,
+        "name": "30th Street Station",
+        "type": "Regional Rail",
+        "type_raw": "rail_stations",
+        "septa_id": "90004",
+        "coordinates": {
+          "lat": 39.9566667,
+          "lng": -75.1816667
+        },
+        "haversine_miles": 0.045,
+        "access": {
+          "walk": {
+            "available": true,
+            "distance_m": 163.0,
+            "distance_display": "535 ft (163 m)",
+            "duration_sec": 131,
+            "duration_display": "2 min"
+          },
+          "drive": {
+            "available": true,
+            "distance_m": 1534.0,
+            "distance_display": "5033 ft (1534 m)",
+            "duration_sec": 390,
+            "duration_display": "6 min"
+          }
+        },
+        "ride_to_destination": {
+          "duration_sec": 814,
+          "duration_display": "13 min",
+          "distance_m": 2019.0,
+          "distance_display": "1.25 mi",
+          "first_departure": "5:31 PM EDT",
+          "last_arrival": "5:39 PM EDT",
+          "segments": [
+            "T5: 5:31 PM EDT → 5:39 PM EDT"
+          ]
+        },
+        "schedule_info": "Other departures at this station:\nTrain 1: Warminster → Warminster · status 8 min\nTrain 2: Media/Wawa → Doylestown · status 2 min\nTrain 3: Chestnut Hill West → West Trenton · status On Time\nTrain 4: Trenton → Jefferson · status 3 min",
+        "next_vehicle_eta": null,
+        "station_departures": "Train 1: Warminster → Warminster · status 8 min\nTrain 2: Media/Wawa → Doylestown · status 2 min\nTrain 3: Chestnut Hill West → West Trenton · status On Time\nTrain 4: Trenton → Jefferson · status 3 min\nTrain 5: Airport → Norristown · status On Time\nTrain 6: Paoli/Thorndale → Fox Chase · status On Time"
+      },
+      {
+        "rank": 4,
+        "name": "30th St Trolley Station",
+        "type": "Trolley",
+        "type_raw": "trolley_stops",
+        "septa_id": "20662",
+        "coordinates": {
+          "lat": 39.954868,
+          "lng": -75.183323
+        },
+        "haversine_miles": 0.111,
+        "access": {
+          "walk": {
+            "available": true,
+            "distance_m": 190.0,
+            "distance_display": "623 ft (190 m)",
+            "duration_sec": 166,
+            "duration_display": "2 min"
+          },
+          "drive": {
+            "available": true,
+            "distance_m": 351.0,
+            "distance_display": "1152 ft (351 m)",
+            "duration_sec": 124,
+            "duration_display": "2 min"
+          }
+        },
+        "ride_to_destination": {
+          "duration_sec": 552,
+          "duration_display": "9 min",
+          "distance_m": 1690.0,
+          "distance_display": "1.05 mi",
+          "first_departure": "5:30 PM EDT",
+          "last_arrival": "5:39 PM EDT",
+          "segments": [
+            "T4: 5:30 PM EDT → 5:39 PM EDT"
+          ]
+        },
+        "schedule_info": "Trolley 1: Route 9 → 4th-Walnut · timetable offset -4 min (negative = early, SEPTA)\nTrolley 2: Route 32 → Broad-Carpenter · timetable offset 7 min (negative = early, SEPTA)",
+        "next_vehicle_eta": "Next vehicle here in ~< 1 min (~5:23 PM EDT) · Route 9 → 4th-Walnut · delay -4 min vs timetable"
+      },
+      {
+        "rank": 5,
+        "name": "30th Street (MFL) Station",
+        "type": "Subway",
+        "type_raw": "subway_stations",
+        "septa_id": "3015",
+        "coordinates": {
+          "lat": 39.9548113,
+          "lng": -75.1832691
+        },
+        "haversine_miles": 0.112,
+        "access": {
+          "walk": {
+            "available": true,
+            "distance_m": 194.0,
+            "distance_display": "636 ft (194 m)",
+            "duration_sec": 191,
+            "duration_display": "3 min"
+          },
+          "drive": {
+            "available": true,
+            "distance_m": 354.0,
+            "distance_display": "1161 ft (354 m)",
+            "duration_sec": 125,
+            "duration_display": "2 min"
+          }
+        },
+        "ride_to_destination": {
+          "duration_sec": 552,
+          "duration_display": "9 min",
+          "distance_m": 1690.0,
+          "distance_display": "1.05 mi",
+          "first_departure": "5:30 PM EDT",
+          "last_arrival": "5:39 PM EDT",
+          "segments": [
+            "T4: 5:30 PM EDT → 5:39 PM EDT"
+          ]
+        },
+        "schedule_info": "Subway (MFL): use the Google Transit time above; platform displays / SEPTA app for next trains.",
+        "next_vehicle_eta": null
+      },
+      {
+        "rank": 6,
+        "name": "30th St Station",
+        "type": "Bus",
+        "type_raw": "bus_stops",
+        "septa_id": "21532",
+        "coordinates": {
+          "lat": 39.95477,
+          "lng": -75.183264
+        },
+        "haversine_miles": 0.114,
+        "access": {
+          "walk": {
+            "available": true,
+            "distance_m": 194.0,
+            "distance_display": "636 ft (194 m)",
+            "duration_sec": 191,
+            "duration_display": "3 min"
+          },
+          "drive": {
+            "available": true,
+            "distance_m": 354.0,
+            "distance_display": "1161 ft (354 m)",
+            "duration_sec": 125,
+            "duration_display": "2 min"
+          }
+        },
+        "ride_to_destination": {
+          "duration_sec": 552,
+          "duration_display": "9 min",
+          "distance_m": 1690.0,
+          "distance_display": "1.05 mi",
+          "first_departure": "5:30 PM EDT",
+          "last_arrival": "5:39 PM EDT",
+          "segments": [
+            "T4: 5:30 PM EDT → 5:39 PM EDT"
+          ]
+        },
+        "schedule_info": "Bus 1: Route 9 → 4th-Walnut · timetable offset -4 min (negative = early, SEPTA)\nBus 2: Route 32 → Broad-Carpenter · timetable offset 7 min (negative = early, SEPTA)",
+        "next_vehicle_eta": "Next vehicle here in ~< 1 min (~5:23 PM EDT) · Route 9 → 4th-Walnut · delay -4 min vs timetable"
+      },
+      {
+        "rank": 7,
+        "name": "Market St & 30th St - FS",
+        "type": "Bus",
+        "type_raw": "bus_stops",
+        "septa_id": "19025",
+        "coordinates": {
+          "lat": 39.954886,
+          "lng": -75.183553
+        },
+        "haversine_miles": 0.119,
+        "access": {
+          "walk": {
+            "available": true,
+            "distance_m": 207.0,
+            "distance_display": "679 ft (207 m)",
+            "duration_sec": 192,
+            "duration_display": "3 min"
+          },
+          "drive": {
+            "available": true,
+            "distance_m": 379.0,
+            "distance_display": "1243 ft (379 m)",
+            "duration_sec": 131,
+            "duration_display": "2 min"
+          }
+        },
+        "ride_to_destination": {
+          "duration_sec": 552,
+          "duration_display": "9 min",
+          "distance_m": 1690.0,
+          "distance_display": "1.05 mi",
+          "first_departure": "5:30 PM EDT",
+          "last_arrival": "5:39 PM EDT",
+          "segments": [
+            "T4: 5:30 PM EDT → 5:39 PM EDT"
+          ]
+        },
+        "schedule_info": "Bus 1: Route 17 → Broad-Pattison · timetable offset 0 min (negative = early, SEPTA)\nBus 2: Route 33 → 23rd-Venango · timetable offset 0 min (negative = early, SEPTA)\nBus 3: Route 44 → Ardmore via Montgomery Ave · timetable offset 0 min (negative = early, SEPTA)\nBus 4: Route 38 → Wissahickon Transit Center · timetable offset 0 min (negative = early, SEPTA)",
+        "next_vehicle_eta": "Next vehicle here in ~< 1 min (~5:26 PM EDT) · Route 17 → Broad-Pattison · delay 0 min vs timetable"
+      },
+      {
+        "rank": 8,
+        "name": "Market St & 30th St",
+        "type": "Bus",
+        "type_raw": "bus_stops",
+        "septa_id": "18996",
+        "coordinates": {
+          "lat": 39.954761,
+          "lng": -75.183595
+        },
+        "haversine_miles": 0.126,
+        "access": {
+          "walk": {
+            "available": true,
+            "distance_m": 220.0,
+            "distance_display": "722 ft (220 m)",
+            "duration_sec": 202,
+            "duration_display": "3 min"
+          },
+          "drive": {
+            "available": true,
+            "distance_m": 380.0,
+            "distance_display": "1247 ft (380 m)",
+            "duration_sec": 132,
+            "duration_display": "2 min"
+          }
+        },
+        "ride_to_destination": {
+          "duration_sec": 552,
+          "duration_display": "9 min",
+          "distance_m": 1690.0,
+          "distance_display": "1.05 mi",
+          "first_departure": "5:30 PM EDT",
+          "last_arrival": "5:39 PM EDT",
+          "segments": [
+            "T4: 5:30 PM EDT → 5:39 PM EDT"
+          ]
+        },
+        "schedule_info": "Bus 1: Route 17 → Broad-Pattison · timetable offset 0 min (negative = early, SEPTA)\nBus 2: Route 33 → 23rd-Venango · timetable offset 0 min (negative = early, SEPTA)\nBus 3: Route 44 → Ardmore via Montgomery Ave · timetable offset 0 min (negative = early, SEPTA)\nBus 4: Route 38 → Wissahickon Transit Center · timetable offset 0 min (negative = early, SEPTA)",
+        "next_vehicle_eta": "Next vehicle here in ~< 1 min (~5:26 PM EDT) · Route 17 → Broad-Pattison · delay 0 min vs timetable"
+      }
+    ]
+  },
+  "fares": {
+    "rideshare": {
+      "straight_line_miles": 0.9793,
+      "road_miles": 0.9041,
+      "distance_source": "google_directions_walking_route",
+      "estimated_drive_minutes": 21.07,
+      "duration_source": "google_directions_walking_route",
+      "current_hour": 17,
+      "surge_multiplier": 1.5,
+      "surge_reason": "evening rush (5–8 PM)",
+      "estimates": {
+        "uberX": {
+          "fare_usd": 17.26,
+          "fare_display": "$17.26",
+          "pricing": {
+            "base": 2.55,
+            "per_mile": 1.75,
+            "per_minute": 0.35,
+            "min_fare": 8.0
+          }
+        },
+        "uberXL": {
+          "fare_usd": 25.44,
+          "fare_display": "$25.44",
+          "pricing": {
+            "base": 3.85,
+            "per_mile": 2.85,
+            "per_minute": 0.5,
+            "min_fare": 10.5
+          }
+        },
+        "uberBlack": {
+          "fare_usd": 36.13,
+          "fare_display": "$36.13",
+          "pricing": {
+            "base": 7.0,
+            "per_mile": 3.75,
+            "per_minute": 0.65,
+            "min_fare": 15.0
+          }
+        }
+      }
+    },
+    "septa_fares": {
+      "base_fare_usd": 2.5,
+      "regional_rail_note": "Regional Rail fares vary by zone ($2.50–$10.25). Check septa.org for exact pricing.",
+      "key_plus_note": "SEPTA Key card recommended for discounted fares across all modes."
+    }
+  }
+}

@@ -1,5 +1,5 @@
 const { Pool } = require('pg');
-require('dotenv').config({ path: require('path').resolve(__dirname, '../../.env') });
+require('dotenv').config({ path: require('path').resolve(__dirname, '../../../../.env') });
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -8,10 +8,16 @@ const pool = new Pool({
   idleTimeoutMillis: 30000
 });
 
-pool.connect((err) => {
-  if (err) console.error('DB Connection Error:', err.stack);
-  else console.log('Connected to Supabase Pool');
+pool.on('error', (err) => {
+  console.error('Unexpected pool error:', err.message);
 });
+
+pool.connect()
+  .then(client => {
+    console.log('Connected to Supabase Pool');
+    client.release();
+  })
+  .catch(err => console.error('DB Connection Error:', err.message));
 
 module.exports = {
   query: (text, params) => pool.query(text, params),

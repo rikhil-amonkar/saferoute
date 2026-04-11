@@ -1,8 +1,8 @@
 const express = require('express');
 const cors = require('cors');
-require('dotenv').config();
+require('dotenv').config({ path: require('path').resolve(__dirname, '../../.env') });
 
-const safetyRoutes = require('\\Users\\thath\\Desktop\\Drexel Hackathon\\codefest-2026-april\\backend\\crime\\src\\routes\\safety.js');
+const safetyRoutes = require('./src/routes/safety');
 
 const app = express();
 app.use(cors());

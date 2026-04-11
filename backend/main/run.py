@@ -1,0 +1,649 @@
+#!/usr/bin/env python3
+"""
+SafeRoute Combined Backend — unified JSON output from all backend components.
+
+Collects crime safety scores, SEPTA transit options (rail, subway, bus, trolley),
+and rideshare fare estimates for a trip between two named locations in Philadelphia.
+
+Usage:
+    python run.py --start "30th Street Station" --end "City Hall"
+    python run.py                                    # interactive prompts
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import os
+import pathlib
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+_MAIN_DIR = pathlib.Path(__file__).resolve().parent
+_BACKEND_DIR = _MAIN_DIR.parent
+_REPO_ROOT = _BACKEND_DIR.parent
+_SEPTA_DIR = _BACKEND_DIR / "septa"
+_FARES_DIR = _BACKEND_DIR / "fares"
+
+for d in (_SEPTA_DIR, str(_SEPTA_DIR)):
+    if d not in sys.path:
+        sys.path.insert(0, str(d))
+
+from septa_transit_options import (  # noqa: E402
+    MAX_CANDIDATES,
+    TYPE_LABEL,
+    _flatten_transit_view_all,
+    _format_distance_meters,
+    _format_duration_seconds,
+    _haversine_miles,
+    _load_google_maps_key,
+    _next_vehicle_eta_line,
+    _normalize_lat_lon_order,
+    _parse_lat_lon,
+    filter_rows_by_transport,
+    geocode_destination,
+    merge_septa_transit_locations,
+    pick_top_diverse_stops,
+    reverse_geocode,
+    route_matrix,
+    septa_next_to_arrive_blurb,
+    septa_arrivals_blurb,
+    septa_transit_view_blurb,
+    septa_trip_info_for_stop,
+    transit_trip_to_destination_info,
+)
+from get_train_timings import fetch_json  # noqa: E402
+from get_closest_station import closest_regional_rail_station  # noqa: E402
+
+_FARES_FILE = _FARES_DIR / "philly-fare-api"
+
+
+def _load_fares_module():
+    import importlib.machinery
+    loader = importlib.machinery.SourceFileLoader("fares", str(_FARES_FILE))
+    spec = importlib.util.spec_from_loader("fares", loader, origin=str(_FARES_FILE))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+fares_mod = _load_fares_module()
+
+PHILADELPHIA_TZ = ZoneInfo("America/New_York")
+
+
+# ---------------------------------------------------------------------------
+# Crime API
+# ---------------------------------------------------------------------------
+def call_crime_api(start: str, end: str, port: int | str = 8000) -> dict:
+    url = f"http://localhost:{port}/calculate-score"
+    body = json.dumps({"start": start, "end": end}).encode("utf-8")
+    req = urllib.request.Request(
+        url, data=body, method="POST",
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            return json.loads(resp.read().decode())
+    except urllib.error.HTTPError as e:
+        try:
+            err_body = json.loads(e.read().decode())
+            return err_body
+        except Exception:
+            return {"success": False, "error": f"Crime API HTTP {e.code}"}
+    except urllib.error.URLError as e:
+        return {
+            "success": False,
+            "error": f"Crime API unreachable (is it running on port {port}?): {e}",
+        }
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+# ---------------------------------------------------------------------------
+# Build safety section
+# ---------------------------------------------------------------------------
+def build_safety_section(crime_data: dict) -> dict:
+    if not crime_data.get("success"):
+        return {
+            "available": False,
+            "error": crime_data.get("error", "Unknown error"),
+        }
+
+    route_raw = crime_data.get("route") or {}
+    walk_dist_m = route_raw.get("distance_meters")
+    walk_dur_s = route_raw.get("duration_seconds")
+
+    section = {
+        "available": True,
+        "score": crime_data.get("score"),
+        "badge": crime_data.get("badge"),
+        "walking_time_estimate": crime_data.get("time_estimate"),
+        "walking_distance": crime_data.get("distance"),
+        "walking_route": {
+            "polyline_coordinates": route_raw.get("polyline_coordinates", []),
+            "distance_meters": walk_dist_m,
+            "distance_miles": round(walk_dist_m * 0.000621371, 2) if walk_dist_m else None,
+            "duration_seconds": walk_dur_s,
+            "duration_minutes": round(walk_dur_s / 60, 1) if walk_dur_s else None,
+            "buffer_radius_m": route_raw.get("buffer_radius_m", 50),
+        },
+        "incident_summary": crime_data.get("incident_summary", {}),
+        "danger_zones": crime_data.get("danger_zones", []),
+        "incidents": crime_data.get("incidents", []),
+    }
+
+    return section
+
+
+# ---------------------------------------------------------------------------
+# Build transit section
+# ---------------------------------------------------------------------------
+def build_transit_data(
+    user_lat: float,
+    user_lng: float,
+    dest_lat: float,
+    dest_lng: float,
+    destination_query: str,
+    api_key: str,
+    n: int = 8,
+    transport: str = "all",
+) -> dict:
+    rows = merge_septa_transit_locations(user_lat, user_lng)
+    rows = filter_rows_by_transport(rows, transport)
+
+    if not rows:
+        return {"available": False, "error": "No SEPTA stops found near your location."}
+
+    scored: list[tuple[float, dict, tuple[float, float]]] = []
+    for row in rows:
+        coords = _parse_lat_lon(row)
+        if coords is None:
+            continue
+        la, lo = coords
+        scored.append((_haversine_miles(user_lat, user_lng, la, lo), row, (la, lo)))
+    scored.sort(key=lambda t: t[0])
+
+    nearest_subway = None
+    if transport in ("all", "subway"):
+        for t in scored:
+            if t[1].get("location_type") == "subway_stations":
+                nearest_subway = t
+                break
+
+    def _identity(item):
+        _d, row, pt = item
+        return (str(row.get("location_id") or ""), round(pt[0], 6), round(pt[1], 6))
+
+    scored = scored[:MAX_CANDIDATES]
+    if nearest_subway is not None:
+        top_ids = {_identity(t) for t in scored}
+        if _identity(nearest_subway) not in top_ids:
+            scored = list(scored[:-1]) + [nearest_subway]
+
+    points = [c[2] for c in scored]
+
+    try:
+        matrix_walk = route_matrix(user_lat, user_lng, points, api_key, "WALK")
+    except RuntimeError as e:
+        return {"available": False, "error": f"Walking matrix failed: {e}"}
+
+    try:
+        matrix_drive = route_matrix(user_lat, user_lng, points, api_key, "DRIVE")
+    except RuntimeError:
+        matrix_drive = [None] * len(scored)
+
+    enriched = []
+    for (h_mi, row, pt), el_w, el_d in zip(scored, matrix_walk, matrix_drive):
+        walk_m = None
+        if el_w and el_w.get("status") == "OK" and "distance" in el_w:
+            walk_m = float(el_w["distance"]["value"])
+        enriched.append((walk_m, row, pt, el_w, el_d))
+
+    enriched.sort(key=lambda t: (t[0] is None, t[0] if t[0] is not None else 0.0))
+    top = pick_top_diverse_stops(enriched, n)
+
+    try:
+        transit_view_all = fetch_json("TransitViewAll/index.php")
+    except Exception:
+        transit_view_all = {}
+
+    veh_flat = _flatten_transit_view_all(transit_view_all)
+
+    stops_out = []
+    for rank, (walk_m, row, (sla, slo), el_w, el_d) in enumerate(top, 1):
+        name = (row.get("location_name") or "").strip() or "(unnamed)"
+        lt = row.get("location_type") or "?"
+        lt_human = TYPE_LABEL.get(lt, lt)
+        lid = str(row.get("location_id") or "").strip()
+
+        walk_info = _extract_leg(el_w)
+        drive_info = _extract_leg(el_d)
+
+        ride_info = None
+        try:
+            tr = transit_trip_to_destination_info(sla, slo, dest_lat, dest_lng, api_key)
+            if tr:
+                ride_info = {
+                    "duration_sec": tr.duration_sec,
+                    "duration_display": _format_duration_seconds(tr.duration_sec) if tr.duration_sec else None,
+                    "distance_m": tr.distance_m,
+                    "distance_display": _format_distance_meters(tr.distance_m) if tr.distance_m else None,
+                    "first_departure": tr.first_departure_clock_et,
+                    "last_arrival": tr.last_arrival_clock_et,
+                    "segments": list(tr.segment_labels),
+                }
+        except RuntimeError:
+            pass
+
+        schedule_text = septa_trip_info_for_stop(row, destination_query, transit_view_all)
+        next_vehicle = _next_vehicle_eta_line(name, lid, veh_flat)
+
+        nta_data = None
+        if lt == "rail_stations":
+            nta_data = _get_next_trains_data(name, destination_query)
+
+        arrivals_text = None
+        if lt == "rail_stations":
+            arrivals_text = septa_arrivals_blurb(name, results=6)
+
+        stop_entry = {
+            "rank": rank,
+            "name": name,
+            "type": lt_human,
+            "type_raw": lt,
+            "septa_id": lid,
+            "coordinates": {"lat": sla, "lng": slo},
+            "haversine_miles": round(_haversine_miles(user_lat, user_lng, sla, slo), 3),
+            "access": {
+                "walk": walk_info,
+                "drive": drive_info,
+            },
+            "ride_to_destination": ride_info,
+            "schedule_info": schedule_text,
+            "next_vehicle_eta": next_vehicle,
+        }
+
+        if nta_data:
+            stop_entry["next_trains"] = nta_data
+        if arrivals_text:
+            stop_entry["station_departures"] = arrivals_text
+
+        stops_out.append(stop_entry)
+
+    closest_rail = None
+    try:
+        result = closest_regional_rail_station(user_lat, user_lng)
+        if result:
+            rail_row, rail_dist = result
+            closest_rail = {
+                "name": rail_row.get("location_name", "?"),
+                "septa_id": str(rail_row.get("location_id", "?")),
+                "distance_miles": round(rail_dist, 3),
+                "coordinates": {
+                    "lat": float(rail_row.get("location_lat", 0)),
+                    "lng": float(rail_row.get("location_lon", 0)),
+                },
+            }
+    except Exception:
+        pass
+
+    return {
+        "available": True,
+        "transport_filter": transport,
+        "total_stops_found": len(rows),
+        "stops_returned": len(stops_out),
+        "closest_regional_rail": closest_rail,
+        "stops": stops_out,
+    }
+
+
+def _extract_leg(el: dict | None) -> dict:
+    if not el or el.get("status") != "OK":
+        return {"available": False}
+    try:
+        dist_m = float(el["distance"]["value"])
+        dur_sec = float(el["duration"]["value"])
+        return {
+            "available": True,
+            "distance_m": dist_m,
+            "distance_display": _format_distance_meters(dist_m),
+            "duration_sec": int(dur_sec),
+            "duration_display": _format_duration_seconds(dur_sec),
+        }
+    except (KeyError, TypeError, ValueError):
+        return {"available": False}
+
+
+def _get_next_trains_data(origin_station: str, dest_station: str) -> list[dict] | None:
+    try:
+        data = fetch_json(
+            "NextToArrive/index.php",
+            {"req1": origin_station.strip(), "req2": dest_station.strip(), "req3": 5},
+        )
+    except Exception:
+        return None
+
+    if not isinstance(data, list) or not data:
+        return None
+
+    trains = []
+    for row in data:
+        if not isinstance(row, dict):
+            continue
+        trains.append({
+            "train_id": row.get("orig_train", "?"),
+            "line": row.get("orig_line", "?"),
+            "departure_time": row.get("orig_departure_time", "?"),
+            "arrival_time": row.get("orig_arrival_time", "?"),
+            "delay": row.get("orig_delay", "?"),
+            "is_direct": str(row.get("isdirect", "")).lower() == "true",
+        })
+    return trains if trains else None
+
+
+# ---------------------------------------------------------------------------
+# Build fares section — uses actual routed distance when available
+# ---------------------------------------------------------------------------
+def build_fares_data(
+    start_lat: float,
+    start_lng: float,
+    end_lat: float,
+    end_lng: float,
+    routed_distance_m: float | None = None,
+    routed_duration_s: float | None = None,
+) -> dict:
+    straight = fares_mod.haversine_miles(start_lat, start_lng, end_lat, end_lng)
+
+    if routed_distance_m is not None:
+        road_miles = routed_distance_m * 0.000621371
+        distance_source = "google_directions_walking_route"
+    else:
+        road_miles = fares_mod.estimate_road_miles(straight, road_factor=1.25)
+        distance_source = "haversine_estimated"
+
+    if routed_duration_s is not None:
+        drive_minutes = routed_duration_s / 60.0
+        duration_source = "google_directions_walking_route"
+    else:
+        drive_minutes = fares_mod.estimate_duration_minutes(road_miles, avg_mph=22.0)
+        duration_source = "estimated_22mph"
+
+    current_hour = datetime.now(PHILADELPHIA_TZ).hour
+    surge = fares_mod.get_surge_multiplier(hour=current_hour)
+
+    surge_reasons = {
+        1.0: "normal hours (no surge)",
+        1.3: "morning rush (7–9 AM)",
+        1.4: "late night (10 PM–2 AM)",
+        1.5: "evening rush (5–8 PM)",
+    }
+
+    fare_estimates = {}
+    for ride_type, pricing in fares_mod.PRICING.items():
+        fare = fares_mod.estimate_fare(ride_type, road_miles, drive_minutes, surge)
+        fare_estimates[ride_type] = {
+            "fare_usd": fare,
+            "fare_display": f"${fare:.2f}",
+            "pricing": {
+                "base": pricing["base"],
+                "per_mile": pricing["per_mile"],
+                "per_minute": pricing["per_minute"],
+                "min_fare": pricing["min_fare"],
+            },
+        }
+
+    return {
+        "rideshare": {
+            "straight_line_miles": round(straight, 4),
+            "road_miles": round(road_miles, 4),
+            "distance_source": distance_source,
+            "estimated_drive_minutes": round(drive_minutes, 2),
+            "duration_source": duration_source,
+            "current_hour": current_hour,
+            "surge_multiplier": surge,
+            "surge_reason": surge_reasons.get(surge, f"surge {surge}x"),
+            "estimates": fare_estimates,
+        },
+        "septa_fares": {
+            "base_fare_usd": 2.50,
+            "regional_rail_note": "Regional Rail fares vary by zone ($2.50–$10.25). Check septa.org for exact pricing.",
+            "key_plus_note": "SEPTA Key card recommended for discounted fares across all modes.",
+        },
+    }
+
+
+# ---------------------------------------------------------------------------
+# Terminal summary
+# ---------------------------------------------------------------------------
+def print_summary(output: dict) -> None:
+    locs = output["locations"]
+    safety = output["safety"]
+    transit = output["transit"]
+    fares = output["fares"]
+
+    print()
+    print("=" * 60)
+    print("  SUMMARY")
+    print("=" * 60)
+
+    print(f"  From: {locs['start']['resolved_address']}")
+    print(f"  To:   {locs['end']['resolved_address']}")
+    print(f"  Straight-line: {locs['straight_line_miles']} mi")
+    print()
+
+    if safety.get("available"):
+        wr = safety.get("walking_route", {})
+        print(f"  SAFETY: score {safety['score']}/100 [{safety['badge']}]")
+        print(f"  Walking route: {wr.get('distance_miles', '?')} mi, {wr.get('duration_minutes', '?')} min")
+        s = safety.get("incident_summary", {})
+        print(f"  Incidents within 50m: {s.get('total_incidents', 0)}")
+        print(f"  Danger zones: {len(safety.get('danger_zones', []))}")
+        by_type = s.get("by_type", [])
+        if by_type:
+            top3 = ", ".join(f"{t['name']} ({t['count']})" for t in by_type[:3])
+            print(f"  Top crime types: {top3}")
+    else:
+        print(f"  SAFETY: unavailable — {safety.get('error', '?')}")
+
+    print()
+    if transit.get("available"):
+        print(f"  TRANSIT: {transit['stops_returned']} SEPTA stops returned")
+        cr = transit.get("closest_regional_rail")
+        if cr:
+            print(f"  Closest Regional Rail: {cr['name']} ({cr['distance_miles']} mi)")
+    else:
+        print(f"  TRANSIT: unavailable — {transit.get('error', '?')}")
+
+    print()
+    rs = fares.get("rideshare", {})
+    print(f"  FARES ({rs.get('distance_source', '?')}):")
+    print(f"  Route distance: {rs.get('road_miles', '?')} mi, ~{rs.get('estimated_drive_minutes', '?')} min")
+    print(f"  Surge: {rs.get('surge_multiplier', '?')}x ({rs.get('surge_reason', '?')})")
+    for ride_type, info in rs.get("estimates", {}).items():
+        print(f"    {ride_type}: {info['fare_display']}")
+
+    print()
+
+
+# ---------------------------------------------------------------------------
+# Main orchestrator
+# ---------------------------------------------------------------------------
+def build_combined_output(
+    start_name: str,
+    end_name: str,
+    n_stops: int = 8,
+    transport: str = "all",
+) -> dict:
+    now_et = datetime.now(PHILADELPHIA_TZ)
+    now_utc = datetime.now(timezone.utc)
+
+    api_key = _load_google_maps_key()
+    crime_port = os.environ.get("CRIME_PORT", "8000")
+
+    print(f"[1/6] Geocoding start: {start_name!r}")
+    start_lat, start_lng = geocode_destination(
+        start_name, api_key, origin_lat=39.9526, origin_lng=-75.1652
+    )
+    start_address = reverse_geocode(start_lat, start_lng, api_key)
+
+    print(f"[2/6] Geocoding end: {end_name!r}")
+    end_lat, end_lng = geocode_destination(
+        end_name, api_key, origin_lat=start_lat, origin_lng=start_lng
+    )
+    end_address = reverse_geocode(end_lat, end_lng, api_key)
+
+    straight_miles = fares_mod.haversine_miles(start_lat, start_lng, end_lat, end_lng)
+
+    print(f"[3/6] Fetching safety score from Crime API (port {crime_port})...")
+    crime_data = call_crime_api(start_address, end_address, port=crime_port)
+    safety_section = build_safety_section(crime_data)
+
+    if safety_section["available"]:
+        sc = safety_section["score"]
+        badge = safety_section["badge"]
+        n_inc = safety_section.get("incident_summary", {}).get("total_incidents", 0)
+        n_zones = len(safety_section.get("danger_zones", []))
+        print(f"       Score: {sc}/100 [{badge}] — {n_inc} incidents, {n_zones} danger zones")
+
+    routed_dist_m = None
+    routed_dur_s = None
+    wr = safety_section.get("walking_route", {})
+    if wr.get("distance_meters"):
+        routed_dist_m = wr["distance_meters"]
+        routed_dur_s = wr.get("duration_seconds")
+
+    print(f"[4/6] Finding SEPTA transit options ({transport})...")
+    transit_section = build_transit_data(
+        start_lat, start_lng, end_lat, end_lng,
+        end_name, api_key, n=n_stops, transport=transport,
+    )
+
+    print("[5/6] Calculating rideshare fare estimates...")
+    fares_section = build_fares_data(
+        start_lat, start_lng, end_lat, end_lng,
+        routed_distance_m=routed_dist_m,
+        routed_duration_s=routed_dur_s,
+    )
+
+    print("[6/6] Assembling final output...")
+
+    output = {
+        "meta": {
+            "generated_at_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "generated_at_et": now_et.strftime("%Y-%m-%d %I:%M %p %Z"),
+            "version": "1.1.0",
+            "source": "SafeRoute Combined Backend",
+        },
+        "query": {
+            "start": start_name,
+            "end": end_name,
+            "transport_filter": transport,
+            "max_stops_requested": n_stops,
+        },
+        "locations": {
+            "start": {
+                "input": start_name,
+                "resolved_address": start_address,
+                "coordinates": {"lat": round(start_lat, 6), "lng": round(start_lng, 6)},
+            },
+            "end": {
+                "input": end_name,
+                "resolved_address": end_address,
+                "coordinates": {"lat": round(end_lat, 6), "lng": round(end_lng, 6)},
+            },
+            "straight_line_miles": round(straight_miles, 4),
+        },
+        "safety": safety_section,
+        "transit": transit_section,
+        "fares": fares_section,
+    }
+
+    return output
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(
+        description="SafeRoute Combined Backend — crime + transit + fares in one JSON output.",
+        epilog=(
+            "Examples:\n"
+            '  python run.py --start "30th Street Station" --end "City Hall"\n'
+            '  python run.py --start "University City" --end "Temple University" -n 10\n'
+            '  python run.py --start "Rittenhouse Square" --end "Reading Terminal Market" --transport bus\n'
+            "  python run.py   (interactive prompts)"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    p.add_argument("--start", "-s", default=None, help="Starting location (name or address)")
+    p.add_argument("--end", "-e", default=None, help="Destination (name or address)")
+    p.add_argument("-n", type=int, default=8, help="Number of transit stops to return (default 8)")
+    p.add_argument(
+        "--transport", "--mode",
+        choices=("all", "bus", "trolley", "subway", "train"),
+        default="all",
+        help="Filter transit modes (default: all)",
+    )
+    p.add_argument(
+        "-o", "--output",
+        default=None,
+        help="Output JSON filename (default: saferoute_output.json in this directory)",
+    )
+
+    args = p.parse_args()
+
+    start = args.start
+    end = args.end
+
+    if start is None:
+        start = input("Starting location: ").strip()
+    if end is None:
+        end = input("Destination: ").strip()
+
+    if not start or not end:
+        print("Both start and end locations are required.", file=sys.stderr)
+        return 2
+
+    print()
+    print("=" * 60)
+    print("  SafeRoute — Combined Backend")
+    print("=" * 60)
+    print(f"  From: {start}")
+    print(f"  To:   {end}")
+    print("=" * 60)
+    print()
+
+    try:
+        result = build_combined_output(
+            start_name=start,
+            end_name=end,
+            n_stops=args.n,
+            transport=args.transport,
+        )
+    except RuntimeError as e:
+        print(f"\nError: {e}", file=sys.stderr)
+        return 1
+    except Exception as e:
+        print(f"\nUnexpected error: {e}", file=sys.stderr)
+        return 1
+
+    print_summary(result)
+
+    json_str = json.dumps(result, indent=2, ensure_ascii=False)
+
+    out_file = args.output or str(_MAIN_DIR / "saferoute_output.json")
+    with open(out_file, "w", encoding="utf-8") as f:
+        f.write(json_str)
+        f.write("\n")
+
+    print(f"JSON written to: {out_file}")
+    print()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
