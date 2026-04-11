@@ -1,0 +1,24 @@
+# Normalize line endings on checkout; let Git detect text vs binary
+* text=auto eol=lf
+
+# Scripts: always LF (even on Windows)
+*.sh text eol=lf
+
+# Treat common assets as binary (no line-ending or merge noise)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+*.mp4 binary
+*.zip binary
+
+# Optional: reduce noisy diffs on generated lockfiles (uncomment if desired)
+# package-lock.json -diff
+# yarn.lock -diff
