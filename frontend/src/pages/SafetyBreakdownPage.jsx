@@ -9,9 +9,19 @@ import {
   Database,
   Radar,
   Info,
+  MapPin,
+  Navigation,
 } from 'lucide-react'
+import { buildRoutes } from '@/pages/RoutesPage'
+
 const BUFFER_RADIUS_M = 50
 const HISTORY_WINDOW_DAYS = 90
+
+const BADGE_LABEL = {
+  Green: 'Safe',
+  Yellow: 'Moderate',
+  Red: 'Caution',
+}
 
 const SLICE_COLORS = [
   '#10b981',
@@ -30,7 +40,6 @@ function polar(cx, cy, r, angleRad) {
   return [cx + r * Math.cos(angleRad), cy + r * Math.sin(angleRad)]
 }
 
-/** Filled pie wedge; angles in radians, counterclockwise from +x; screen y increases down so sweep matches typical pie charts starting from top. */
 function wedgePath(cx, cy, r, a0, a1) {
   const [x0, y0] = polar(cx, cy, r, a0)
   const [x1, y1] = polar(cx, cy, r, a1)
@@ -38,7 +47,7 @@ function wedgePath(cx, cy, r, a0, a1) {
   return `M ${cx} ${cy} L ${x0} ${y0} A ${r} ${r} 0 ${large} 1 ${x1} ${y1} Z`
 }
 
-function SafetyScoreDonut({ score, empty }) {
+function SafetyScoreDonut({ score, empty, subtitle }) {
   const pct = Math.max(0, Math.min(100, Number(score) || 0)) / 100
   const size = 200
   const cx = 100
@@ -75,18 +84,18 @@ function SafetyScoreDonut({ score, empty }) {
           {empty ? '—' : Math.round(Number(score) || 0)}
         </text>
         <text x={cx} y={cy + 18} textAnchor="middle" className="fill-neutral-500" style={{ fontSize: '12px', fontWeight: 500 }}>
-          {empty ? 'Run a route to score' : 'Safety index (0–100)'}
+          {subtitle || (empty ? 'Select a route on Routes' : 'Safety index (0–100)')}
         </text>
       </svg>
       <p className="mt-3 max-w-xs text-center text-xs text-neutral-500">
-        The green arc is your safety score out of 100. The gray arc is the complement (risk margin)—for reading the
-        index at a glance, not a separate data source.
+        The green arc shows this option’s score out of 100. The gray remainder is the complement (visual only)—not a
+        separate measured input.
       </p>
     </div>
   )
 }
 
-function IncidentMixPie({ byType }) {
+function IncidentMixPie({ byType, routeLabel }) {
   const slices = useMemo(() => {
     if (!byType?.length) return []
     const total = byType.reduce((s, x) => s + (x.count || 0), 0)
@@ -111,10 +120,10 @@ function IncidentMixPie({ byType }) {
 
   return (
     <div className="rounded-2xl border border-neutral-200/80 bg-white/80 p-5 shadow-sm">
-      <h3 className="text-sm font-bold text-neutral-900">Incident mix near your route</h3>
+      <h3 className="text-sm font-bold text-neutral-900">Incident mix along this route</h3>
       <p className="mt-1 text-xs text-neutral-500">
-        Share of weighted incidents by crime category (top categories from Open Data Philly). This explains what
-        types of events feed the score—not dollar amounts or transit fares.
+        Weighted Philadelphia crime categories within the corridor for <span className="font-medium text-neutral-700">{routeLabel}</span>.
+        Shares add to 100% of the incidents sampled for scoring (not dollar amounts or fares).
       </p>
       <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row sm:items-start">
         <svg width={200} height={200} viewBox="0 0 200 200" className="shrink-0">
@@ -187,16 +196,34 @@ const METHODOLOGY = [
   },
 ]
 
-export default function SafetyBreakdownPage({ data }) {
+export default function SafetyBreakdownPage({ data, selectedRouteId }) {
+  const routes = useMemo(() => buildRoutes(data), [data])
+  const effectiveId = selectedRouteId ?? routes[0]?.id
+  const selected = routes.find((r) => r.id === effectiveId) || routes[0]
+
   const safety = data?.safety
   const available = safety?.available
-  const score = safety?.score
-  const base = safety?.base_safety_score
-  const tod = safety?.time_of_day
-  const incidentSummary = safety?.incident_summary
+  const locations = data?.locations
+  const query = data?.query
+
+  const isCorridor = selected && !selected.isRideshare
+  const isRideshare = selected?.isRideshare
+
+  const score = selected?.score
+  const base = selected?.baseSafetyScore
+  const tod = selected?.timeOfDay
+  const incidentSummary = selected?.incidentSummary
   const byType = incidentSummary?.by_type
 
-  const showScore = available && score != null
+  const showScore = available && selected && score != null
+  const empty = !data || !available || !selected
+
+  const tripLine =
+    locations?.start?.resolved_address && locations?.end?.resolved_address
+      ? `${locations.start.resolved_address} → ${locations.end.resolved_address}`
+      : query?.start && query?.end
+        ? `${query.start} → ${query.end}`
+        : null
 
   return (
     <motion.div
@@ -205,41 +232,134 @@ export default function SafetyBreakdownPage({ data }) {
       transition={{ duration: 0.25 }}
       className="mx-auto max-w-3xl pb-16"
     >
-      <div className="mb-8 text-center">
+      <div className="mb-6 text-center">
         <h2 className="text-xl font-bold tracking-tight text-neutral-900">Safety breakdown</h2>
-        <p className="mx-auto mt-2 max-w-lg text-sm text-neutral-600">
-          How SafeRoute turns city data into a single safety index—without mixing in fares, ride-hailing, or transit
-          pricing. Use the Routes tab for trip comparisons; this tab explains the score itself.
+        <p className="mx-auto mt-2 max-w-xl text-sm text-neutral-600">
+          Numbers below match the route you last selected on the <span className="font-medium text-neutral-800">Routes</span>{' '}
+          tab (same highlight as the map). Switch cards there, then come back here—no extra search needed.
         </p>
       </div>
 
-      <div className="mb-10 grid gap-8 rounded-2xl border border-neutral-200/80 bg-gradient-to-b from-white to-neutral-50/80 p-6 shadow-sm md:grid-cols-2 md:items-center">
-        <SafetyScoreDonut score={showScore ? score : 0} empty={!showScore} />
+      {tripLine && (
+        <div className="mb-6 flex flex-col gap-2 rounded-xl border border-neutral-200/80 bg-white/90 px-4 py-3 text-sm shadow-sm sm:flex-row sm:items-start sm:gap-3">
+          <Navigation className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400" aria-hidden />
+          <div className="min-w-0 text-left">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Current trip</p>
+            <p className="mt-0.5 text-neutral-800">{tripLine}</p>
+            {locations?.straight_line_miles != null && (
+              <p className="mt-1 text-xs text-neutral-500">
+                Straight-line distance ≈ {Number(locations.straight_line_miles).toFixed(2)} mi between endpoints
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {selected && available && (
+        <div className="mb-6 rounded-xl border border-emerald-100 bg-emerald-50/50 px-4 py-3 text-sm">
+          <p className="font-semibold text-emerald-950">Selected option</p>
+          <p className="mt-1 text-emerald-900/90">
+            <span className="font-bold">{selected.label}</span>
+            {selected.rank != null && (
+              <span className="text-emerald-800/80"> · rank #{selected.rank} by safety score</span>
+            )}
+            <span className="text-neutral-600"> · </span>
+            <span className="text-neutral-800">{selected.sublabel}</span>
+            {isCorridor && (
+              <span className="text-neutral-600">
+                {' '}
+                ({selected.isTransit ? 'SEPTA-style transit path scored on walking + transit legs' : 'walking path scored on foot'})
+              </span>
+            )}
+            {isRideshare && (
+              <span className="text-neutral-600">
+                {' '}
+                — score uses time-of-day only; we do not run the crime corridor along the driving polyline for rides.
+              </span>
+            )}
+          </p>
+        </div>
+      )}
+
+      <div className="mb-10 grid gap-8 rounded-2xl border border-neutral-200/80 bg-gradient-to-b from-white to-neutral-50/80 p-6 shadow-sm md:grid-cols-2 md:items-start">
+        <SafetyScoreDonut
+          score={showScore ? score : 0}
+          empty={empty}
+          subtitle={
+            empty
+              ? 'Analyze a route first'
+              : isRideshare
+                ? 'Time-of-day index'
+                : 'Corridor safety index'
+          }
+        />
         <div className="space-y-3 text-sm text-neutral-700">
-          <h3 className="font-semibold text-neutral-900">General safety score</h3>
-          {available && (
+          <h3 className="font-semibold text-neutral-900">
+            {isRideshare ? 'Rideshare safety index (contextual)' : 'Corridor-based safety score'}
+          </h3>
+          {isRideshare && selected && (
+            <p className="text-xs leading-relaxed text-neutral-600">
+              This number blends a neutral baseline with your current time-of-day (Eastern). It does{' '}
+              <span className="font-medium">not</span> re-scan crime incidents along the car route—compare walking or
+              transit cards on Routes for corridor-based scores and incident mix.
+            </p>
+          )}
+          {isCorridor && selected && (
+            <p className="text-xs leading-relaxed text-neutral-600">
+              Built from weighted incidents in a {BUFFER_RADIUS_M} m buffer around this option’s path, normalized by
+              route length and a {HISTORY_WINDOW_DAYS}-day history window, then adjusted for time of day and (if
+              transit) vehicle type per segment.
+            </p>
+          )}
+          {available && selected && !empty && (
             <dl className="grid gap-2 text-xs sm:grid-cols-2">
               <div className="rounded-lg bg-white/90 px-3 py-2 ring-1 ring-neutral-200/80">
-                <dt className="text-neutral-500">Final index</dt>
-                <dd className="text-lg font-bold tabular-nums text-neutral-900">{score ?? '—'}</dd>
+                <dt className="text-neutral-500">Final safety index (0–100)</dt>
+                <dd className="text-lg font-bold tabular-nums text-neutral-900">{Math.round(score ?? 0)}</dd>
+                <dd className="mt-0.5 text-[11px] text-neutral-500">Higher = safer. Same scale as the route card.</dd>
               </div>
               <div className="rounded-lg bg-white/90 px-3 py-2 ring-1 ring-neutral-200/80">
-                <dt className="text-neutral-500">Base (crime-normalized)</dt>
-                <dd className="text-lg font-bold tabular-nums text-neutral-900">{base ?? '—'}</dd>
+                <dt className="text-neutral-500">Base score (before time-of-day)</dt>
+                <dd className="text-lg font-bold tabular-nums text-neutral-900">
+                  {base != null ? Math.round(base) : '—'}
+                </dd>
+                <dd className="mt-0.5 text-[11px] text-neutral-500">Crime-normalized from corridor exposure only.</dd>
+              </div>
+              <div className="rounded-lg bg-white/90 px-3 py-2 ring-1 ring-neutral-200/80">
+                <dt className="text-neutral-500">Badge</dt>
+                <dd className="font-semibold text-neutral-900">
+                  {selected.badge ? `${selected.badge} — ${BADGE_LABEL[selected.badge] ?? selected.badge}` : '—'}
+                </dd>
+              </div>
+              <div className="rounded-lg bg-white/90 px-3 py-2 ring-1 ring-neutral-200/80">
+                <dt className="text-neutral-500">On-map stats (this option)</dt>
+                <dd className="text-neutral-900">
+                  {isCorridor ? (
+                    <>
+                      <span className="font-medium">{selected.zones}</span> danger zone
+                      {selected.zones === 1 ? '' : 's'}
+                      {' · '}
+                      <span className="font-medium">{selected.incidents}</span> incident
+                      {selected.incidents === 1 ? '' : 's'} in sample
+                    </>
+                  ) : (
+                    <>Door-to-door ride — no corridor incident count for this card.</>
+                  )}
+                </dd>
               </div>
               {tod && (
-                <>
-                  <div className="rounded-lg bg-white/90 px-3 py-2 ring-1 ring-neutral-200/80 sm:col-span-2">
-                    <dt className="text-neutral-500">Time-of-day adjustment</dt>
-                    <dd className="font-semibold text-neutral-900">
-                      {tod.adjustment === 0 ? 'None' : `${tod.adjustment > 0 ? '+' : ''}${tod.adjustment} pts`} ·{' '}
-                      {tod.period_label || tod.period}
-                    </dd>
-                    <dd className="mt-1 text-[11px] text-neutral-500">
-                      Applies to {tod.applies_to === 'transit' ? 'transit' : 'walking'} · hour ET ~{tod.hour_et}
-                    </dd>
-                  </div>
-                </>
+                <div className="rounded-lg bg-white/90 px-3 py-2 ring-1 ring-neutral-200/80 sm:col-span-2">
+                  <dt className="text-neutral-500">Time-of-day adjustment</dt>
+                  <dd className="font-semibold text-neutral-900">
+                    {tod.adjustment === 0 ? 'None' : `${tod.adjustment > 0 ? '+' : ''}${tod.adjustment} points`} ·{' '}
+                    {tod.period_label || tod.period}
+                  </dd>
+                  <dd className="mt-1 text-[11px] text-neutral-500">
+                    Final ({Math.round(score ?? 0)}) = base ({base != null ? Math.round(base) : '—'}) + adjustment (
+                    {tod.adjustment ?? 0}). Applies to {tod.applies_to === 'transit' ? 'transit' : tod.applies_to === 'rideshare' ? 'rideshare context' : 'walking'}
+                    {tod.hour_et != null && ` · ~${tod.hour_et}:00 Eastern`}.
+                  </dd>
+                </div>
               )}
             </dl>
           )}
@@ -250,32 +370,32 @@ export default function SafetyBreakdownPage({ data }) {
             </p>
           )}
           {!data && (
-            <p className="text-xs text-neutral-500">
-              Enter start and destination on the Routes tab and analyze a trip. Your latest safety index will appear
-              here with the donut chart and incident mix.
+            <p className="flex items-start gap-2 text-xs text-neutral-500">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400" />
+              Enter start and destination on the Routes tab and analyze. Then select a route card; this page will
+              mirror that choice.
             </p>
           )}
-          {incidentSummary?.raw_danger_score != null && (
-            <p className="text-xs text-neutral-500">
-              Raw weighted exposure (before inversion to 0–100):{' '}
-              <span className="font-mono tabular-nums text-neutral-700">{Number(incidentSummary.raw_danger_score).toFixed(1)}</span>
-              {' · '}
-              {incidentSummary.total_incidents != null && (
-                <span>
-                  up to {incidentSummary.total_incidents} incidents in corridor sample
-                </span>
-              )}
+          {isCorridor && incidentSummary?.raw_danger_score != null && (
+            <p className="text-xs text-neutral-600">
+              <span className="font-medium text-neutral-800">Raw weighted exposure</span> (before inversion to 0–100):{' '}
+              <span className="font-mono tabular-nums text-neutral-900">
+                {Number(incidentSummary.raw_danger_score).toFixed(1)}
+              </span>
+              . Lower raw values (after normalization) generally mean a higher safety index.
             </p>
           )}
         </div>
       </div>
 
-      {byType?.length > 0 && available && <IncidentMixPie byType={byType} />}
+      {byType?.length > 0 && isCorridor && available && (
+        <IncidentMixPie byType={byType} routeLabel={selected.label} />
+      )}
 
       <div className="mt-10 space-y-4">
         <div className="flex items-center gap-2 text-sm font-bold text-neutral-800">
           <Info className="h-4 w-4 text-neutral-500" />
-          What goes into the score
+          What goes into the corridor score
         </div>
         <ul className="space-y-3">
           {METHODOLOGY.map((m) => {

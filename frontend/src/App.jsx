@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { APIProvider } from '@vis.gl/react-google-maps'
 import { TopBar } from '@/components/TopBar'
@@ -9,11 +9,28 @@ import RoutesPage from '@/pages/RoutesPage'
 import SafetyBreakdownPage from '@/pages/SafetyBreakdownPage'
 import { Loader2, MapPin } from 'lucide-react'
 import { normalizeQuery, hashGoogleLocation } from '@/lib/locationHash'
+import {
+  loadSavedSearchInputs,
+  persistSearchInputs,
+  clearSavedSearchInputs,
+  loadPersistedRouteResult,
+  loadPersistedSelectedRouteId,
+  persistRouteResult,
+  persistSelectedRouteId,
+  clearPersistedRouteResult,
+} from '@/lib/searchStorage'
 
 const GMAPS_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || ''
 
 export default function App() {
-  const [data, setData] = useState(null)
+  const [searchStart, setSearchStart] = useState(() => loadSavedSearchInputs().start)
+  const [searchEnd, setSearchEnd] = useState(() => loadSavedSearchInputs().end)
+
+  useEffect(() => {
+    persistSearchInputs(searchStart, searchEnd)
+  }, [searchStart, searchEnd])
+
+  const [data, setData] = useState(() => loadPersistedRouteResult())
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [activeTab, setActiveTab] = useState('routes')
@@ -28,6 +45,36 @@ export default function App() {
   })
   const [cacheNotice, setCacheNotice] = useState(null)
   const cacheNoticeTimerRef = useRef(null)
+  /** Synced with Routes sidebar: which option is on the map (also drives Safety breakdown). */
+  const [selectedRouteId, setSelectedRouteId] = useState(() => loadPersistedSelectedRouteId())
+
+  /** After refresh: align search bars with the restored trip (matches map + API payload). */
+  useLayoutEffect(() => {
+    const d = loadPersistedRouteResult()
+    if (!d?.query) return
+    if (d.query.start) setSearchStart(d.query.start)
+    if (d.query.end) setSearchEnd(d.query.end)
+  }, [])
+
+  useEffect(() => {
+    if (data) persistRouteResult(data)
+    else clearPersistedRouteResult()
+  }, [data])
+
+  useEffect(() => {
+    if (!data) return
+    persistSelectedRouteId(selectedRouteId)
+  }, [data, selectedRouteId])
+
+  useEffect(() => {
+    if (!data?.locations?.start || !data?.locations?.end) return
+    lastSuccessRef.current = {
+      normStart: normalizeQuery(data.query?.start ?? ''),
+      normEnd: normalizeQuery(data.query?.end ?? ''),
+      startHash: hashGoogleLocation(data.locations.start),
+      endHash: hashGoogleLocation(data.locations.end),
+    }
+  }, [data])
 
   useEffect(() => {
     if (loading) {
@@ -38,6 +85,23 @@ export default function App() {
     }
     return () => clearInterval(timerRef.current)
   }, [loading])
+
+  const handleLogoClick = () => {
+    setData(null)
+    setError(null)
+    setSelectedRouteId(null)
+    setCacheNotice(null)
+    setActiveTab('routes')
+    setSearchStart('')
+    setSearchEnd('')
+    clearSavedSearchInputs()
+    lastSuccessRef.current = {
+      normStart: '',
+      normEnd: '',
+      startHash: '',
+      endHash: '',
+    }
+  }
 
   const handleSearch = async ({ start, end }) => {
     const ns = normalizeQuery(start)
@@ -81,13 +145,8 @@ export default function App() {
 
     try {
       const result = await fetchRouteData(start, end)
+      setSelectedRouteId(null)
       setData(result)
-      lastSuccessRef.current = {
-        normStart: ns,
-        normEnd: ne,
-        startHash: hashGoogleLocation(result.locations.start),
-        endHash: hashGoogleLocation(result.locations.end),
-      }
       setActiveTab('routes')
     } catch (err) {
       setError(err.message || 'Something went wrong. Make sure the backend servers are running.')
@@ -116,7 +175,15 @@ export default function App() {
             </div>
           </div>
         )}
-        <TopBar onSearch={handleSearch} loading={loading} />
+        <TopBar
+          start={searchStart}
+          end={searchEnd}
+          onStartChange={setSearchStart}
+          onEndChange={setSearchEnd}
+          onSearch={handleSearch}
+          loading={loading}
+          onLogoClick={handleLogoClick}
+        />
         <TabBar activeTab={activeTab} onTabChange={setActiveTab} />
 
         <AnimatePresence>
@@ -183,10 +250,18 @@ export default function App() {
                 <>
                   {loading && !data && <LoadingScreen elapsed={elapsed} key="initial-load" />}
                   {!loading && !data && <EmptyState tab="overview" />}
-                  {data && <RoutesPage data={data} />}
+                  {data && (
+                    <RoutesPage
+                      data={data}
+                      selectedRouteId={selectedRouteId}
+                      onSelectRoute={setSelectedRouteId}
+                    />
+                  )}
                 </>
               )}
-              {activeTab === 'safety' && <SafetyBreakdownPage data={data} />}
+              {activeTab === 'safety' && (
+                <SafetyBreakdownPage data={data} selectedRouteId={selectedRouteId} />
+              )}
             </motion.div>
           </AnimatePresence>
           <AnimatePresence>

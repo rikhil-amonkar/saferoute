@@ -1,0 +1,14 @@
+# SafeRoute — Python dependencies (single source of truth)
+# Used by: backend/main (FastAPI + combined pipeline), backend/septa (transit helpers)
+#
+# Install (recommended: virtual environment at repo root):
+#   python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+#   pip install --upgrade pip
+#   pip install -r requirements.txt
+#
+# certifi: optional but strongly recommended for HTTPS to Google/SEPTA APIs (TLS trust store).
+
+fastapi>=0.115.0,<1
+uvicorn[standard]>=0.32.0,<1
+pydantic>=2.0,<3
+certifi>=2023.7.22

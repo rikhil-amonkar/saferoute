@@ -15,7 +15,7 @@ app.get('/status', (req, res) => {
 
 app.use('/', safetyRoutes);
 
-const PORT = process.env.CRIME_PORT || 5000;
+const PORT = process.env.CRIME_PORT || 8000;
 app.listen(PORT, () => {
     console.log(`Crime API server running on port ${PORT}`);
 });

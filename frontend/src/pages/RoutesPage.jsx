@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useMemo } from 'react'
 import { motion } from 'framer-motion'
 import {
   ShieldCheck, Shield, ShieldAlert,
@@ -108,7 +108,7 @@ function getWalkingSegments(routeSegs) {
   return routeSegs.filter(s => s.mode === 'walking')
 }
 
-function buildRoutes(data) {
+export function buildRoutes(data) {
   if (!data?.safety?.available) return []
 
   const safety = data.safety
@@ -142,6 +142,7 @@ function buildRoutes(data) {
     zones: safest.danger_zones?.length ?? safety.danger_zones?.length ?? 0,
     timeOfDay: safest.time_of_day ?? safety.time_of_day,
     baseSafetyScore: safest.base_safety_score ?? safety.base_safety_score,
+    incidentSummary: safest.incident_summary ?? safety.incident_summary,
   })
 
   if (!sameRoute) {
@@ -169,6 +170,7 @@ function buildRoutes(data) {
       zones: safety.danger_zones?.length ?? 0,
       timeOfDay: safety.time_of_day,
       baseSafetyScore: safety.base_safety_score,
+      incidentSummary: safety.incident_summary,
     })
   }
 
@@ -212,6 +214,7 @@ function buildRoutes(data) {
           applies_to: 'rideshare',
         },
         baseSafetyScore: 75,
+        incidentSummary: null,
       })
     }
   }
@@ -220,11 +223,9 @@ function buildRoutes(data) {
   return routes.map((r, i) => ({ ...r, rank: i + 1 }))
 }
 
-export default function RoutesPage({ data }) {
+export default function RoutesPage({ data, selectedRouteId, onSelectRoute }) {
   const routes = useMemo(() => buildRoutes(data), [data])
-  const [selectedId, setSelectedId] = useState(null)
-
-  const activeId = selectedId || routes[0]?.id
+  const activeId = selectedRouteId ?? routes[0]?.id
   const selected = routes.find(r => r.id === activeId) || routes[0]
 
   if (!data || routes.length === 0) return null
@@ -242,7 +243,7 @@ export default function RoutesPage({ data }) {
               key={route.id}
               route={route}
               isActive={route.id === activeId}
-              onClick={() => setSelectedId(route.id)}
+              onClick={() => onSelectRoute(route.id)}
             />
           ))}
         </div>

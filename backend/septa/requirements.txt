@@ -1,1 +1,2 @@
-certifi>=2023.0.0
+# Re-export root requirements — keep one lockfile for the whole repo.
+-r ../../requirements.txt

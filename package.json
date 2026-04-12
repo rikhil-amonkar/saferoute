@@ -1,0 +1,16 @@
+{
+  "name": "saferoute",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SafeRoute — Philadelphia safety-aware routing (monorepo). Prefer ./scripts/setup.sh for full install.",
+  "scripts": {
+    "setup": "./scripts/setup.sh",
+    "install:all": "npm run install:crime && npm run install:frontend",
+    "install:crime": "npm install --prefix backend/crime",
+    "install:frontend": "npm install --prefix frontend",
+    "start": "./start.sh"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

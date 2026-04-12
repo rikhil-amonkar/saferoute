@@ -1,13 +1,9 @@
-import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Shield, Navigation, MapPin, Search } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { PlacesAutocompleteField } from '@/components/PlacesAutocompleteField'
 
-export function TopBar({ onSearch, loading }) {
-  const [start, setStart] = useState('')
-  const [end, setEnd] = useState('')
-
+export function TopBar({ start, end, onStartChange, onEndChange, onSearch, loading, onLogoClick }) {
   const handleSubmit = (e) => {
     e.preventDefault()
     if (start.trim() && end.trim() && !loading) {
@@ -26,20 +22,26 @@ export function TopBar({ onSearch, loading }) {
     >
       <div className="max-w-[1400px] mx-auto px-4 py-3">
         <form onSubmit={handleSubmit} className="flex items-center gap-3">
-          <div className="flex items-center gap-2 flex-shrink-0">
+          <button
+            type="button"
+            onClick={onLogoClick}
+            className="flex items-center gap-2 flex-shrink-0 rounded-lg px-1 py-0.5 -ml-1 text-left transition-colors hover:bg-neutral-100/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
+            title="Back to start"
+            aria-label="SafeRoute home — return to first screen"
+          >
             <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-neutral-900 text-white">
               <Shield className="h-4 w-4" />
             </div>
             <span className="text-base font-bold tracking-tight text-neutral-900 hidden sm:block">
               SafeRoute
             </span>
-          </div>
+          </button>
 
           <div className="flex items-center gap-2 flex-1 min-w-0">
             <PlacesAutocompleteField
               id="saferoute-start"
               value={start}
-              onChange={setStart}
+              onChange={onStartChange}
               placeholder="Start"
               icon={Navigation}
               disabled={loading}
@@ -47,7 +49,7 @@ export function TopBar({ onSearch, loading }) {
             <PlacesAutocompleteField
               id="saferoute-end"
               value={end}
-              onChange={setEnd}
+              onChange={onEndChange}
               placeholder="Destination"
               icon={MapPin}
               disabled={loading}

@@ -1,6 +1,7 @@
 import { Component, useMemo, useEffect, useState, useCallback } from 'react'
 import { Map, useMap, useApiIsLoaded, Polyline, Circle } from '@vis.gl/react-google-maps'
 import { motion } from 'framer-motion'
+import { Maximize2 } from 'lucide-react'
 
 const mapStyles = [
   { elementType: 'geometry', stylers: [{ color: '#f5f5f5' }] },
@@ -60,18 +61,46 @@ function metersPerPixelAtZoom(lat, zoom) {
   return (156543.03392 * Math.cos(lat * Math.PI / 180)) / Math.pow(2, zoom)
 }
 
+const FIT_PADDING = { top: 48, right: 48, bottom: 48, left: 48 }
+
+function fitMapToCoords(map, allCoords) {
+  if (!map || !allCoords || allCoords.length === 0) return
+  try {
+    if (typeof google === 'undefined' || !google.maps) return
+    const bounds = new google.maps.LatLngBounds()
+    allCoords.forEach((c) => bounds.extend(c))
+    map.fitBounds(bounds, FIT_PADDING)
+  } catch {}
+}
+
 function BoundsController({ allCoords }) {
   const map = useMap()
   useEffect(() => {
-    if (!map || !allCoords || allCoords.length === 0) return
-    try {
-      if (typeof google === 'undefined' || !google.maps) return
-      const bounds = new google.maps.LatLngBounds()
-      allCoords.forEach(c => bounds.extend(c))
-      map.fitBounds(bounds, { top: 40, right: 40, bottom: 40, left: 40 })
-    } catch {}
+    fitMapToCoords(map, allCoords)
   }, [map, allCoords])
   return null
+}
+
+function RefitRouteButton({ allCoords }) {
+  const map = useMap()
+  const onClick = useCallback(() => {
+    fitMapToCoords(map, allCoords)
+  }, [map, allCoords])
+
+  if (!allCoords || allCoords.length === 0) return null
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="absolute top-3 right-3 z-10 flex items-center gap-1.5 rounded-lg border border-neutral-200/90 bg-white/95 px-2.5 py-1.5 text-xs font-medium text-neutral-800 shadow-md backdrop-blur-sm transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
+      title="Fit route and markers in view"
+      aria-label="Fit route and markers in view"
+    >
+      <Maximize2 className="h-3.5 w-3.5 shrink-0" />
+      <span className="hidden sm:inline">Fit view</span>
+    </button>
+  )
 }
 
 function useZoomRadius(defaultPixels = 8) {
@@ -97,22 +126,13 @@ function useZoomRadius(defaultPixels = 8) {
   return radius
 }
 
-function MapContent({ segments, coords, zones, startCoord, endCoord, hasSegments, isRideshare, rideshareCoords }) {
+function MapContent({ segments, coords, zones, startCoord, endCoord, hasSegments, isRideshare, rideshareCoords, allCoords }) {
   const markerRadius = useZoomRadius(8)
-
-  const allCoords = useMemo(() => {
-    const pts = []
-    if (rideshareCoords) pts.push(...rideshareCoords)
-    else if (coords) pts.push(...coords)
-    else if (segments) pts.push(...segments.flatMap(s => s.coords))
-    if (startCoord) pts.push(startCoord)
-    if (endCoord) pts.push(endCoord)
-    return pts.length > 0 ? pts : null
-  }, [coords, segments, startCoord, endCoord, rideshareCoords])
 
   return (
     <>
       <BoundsController allCoords={allCoords} />
+      <RefitRouteButton allCoords={allCoords} />
 
       {isRideshare && rideshareCoords && rideshareCoords.length > 1 && (
         <>
@@ -190,14 +210,24 @@ export function RouteMap({
   const hasSegments = segments && segments.length > 0
   const walkSegs = hasSegments ? segments.filter(s => s.mode === 'walking') : null
 
+  const startCoord = locations?.start?.coordinates || null
+  const endCoord = locations?.end?.coordinates || null
+
+  const allCoords = useMemo(() => {
+    const pts = []
+    if (rideshareCoords && rideshareCoords.length > 0) pts.push(...rideshareCoords)
+    else if (coords && coords.length > 0) pts.push(...coords)
+    else if (hasSegments && segments) pts.push(...segments.flatMap((s) => s.coords))
+    if (startCoord) pts.push(startCoord)
+    if (endCoord) pts.push(endCoord)
+    return pts.length > 0 ? pts : null
+  }, [coords, segments, hasSegments, startCoord, endCoord, rideshareCoords])
+
   const filteredZones = useMemo(() => {
     if (!dangerZones || dangerZones.length === 0) return []
     if (!hasSegments) return dangerZones
     return dangerZones.filter(z => isNearWalking(z, walkSegs))
   }, [dangerZones, hasSegments, walkSegs])
-
-  const startCoord = locations?.start?.coordinates || null
-  const endCoord = locations?.end?.coordinates || null
   const center = coords
     ? coords[Math.floor(coords.length / 2)]
     : rideshareCoords
@@ -239,6 +269,7 @@ export function RouteMap({
             hasSegments={hasSegments}
             isRideshare={isRideshare}
             rideshareCoords={rideshareCoords}
+            allCoords={allCoords}
           />
         </Map>
       </MapErrorBoundary>
