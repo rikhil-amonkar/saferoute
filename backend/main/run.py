@@ -108,6 +108,20 @@ def call_crime_api(start: str, end: str, port: int | str = 8000) -> dict:
 # ---------------------------------------------------------------------------
 # Build safety section
 # ---------------------------------------------------------------------------
+def _parse_route_block(route_raw: dict) -> dict:
+    walk_dist_m = route_raw.get("distance_meters")
+    walk_dur_s = route_raw.get("duration_seconds")
+    return {
+        "polyline_coordinates": route_raw.get("polyline_coordinates", []),
+        "route_segments": route_raw.get("route_segments", []),
+        "distance_meters": walk_dist_m,
+        "distance_miles": round(walk_dist_m * 0.000621371, 2) if walk_dist_m else None,
+        "duration_seconds": walk_dur_s,
+        "duration_minutes": round(walk_dur_s / 60, 1) if walk_dur_s else None,
+        "buffer_radius_m": route_raw.get("buffer_radius_m", 50),
+    }
+
+
 def build_safety_section(crime_data: dict) -> dict:
     if not crime_data.get("success"):
         return {
@@ -116,27 +130,39 @@ def build_safety_section(crime_data: dict) -> dict:
         }
 
     route_raw = crime_data.get("route") or {}
-    walk_dist_m = route_raw.get("distance_meters")
-    walk_dur_s = route_raw.get("duration_seconds")
 
     section = {
         "available": True,
+        "routes_analyzed": crime_data.get("routes_analyzed", 1),
+        "same_route": crime_data.get("same_route", True),
         "score": crime_data.get("score"),
         "badge": crime_data.get("badge"),
+        "travel_mode": crime_data.get("travel_mode", "walking"),
+        "transit_segments": crime_data.get("transit_segments", []),
+        "transit_label": crime_data.get("transit_label"),
         "walking_time_estimate": crime_data.get("time_estimate"),
         "walking_distance": crime_data.get("distance"),
-        "walking_route": {
-            "polyline_coordinates": route_raw.get("polyline_coordinates", []),
-            "distance_meters": walk_dist_m,
-            "distance_miles": round(walk_dist_m * 0.000621371, 2) if walk_dist_m else None,
-            "duration_seconds": walk_dur_s,
-            "duration_minutes": round(walk_dur_s / 60, 1) if walk_dur_s else None,
-            "buffer_radius_m": route_raw.get("buffer_radius_m", 50),
-        },
+        "walking_route": _parse_route_block(route_raw),
         "incident_summary": crime_data.get("incident_summary", {}),
         "danger_zones": crime_data.get("danger_zones", []),
         "incidents": crime_data.get("incidents", []),
     }
+
+    safest_raw = crime_data.get("safest_route")
+    if safest_raw:
+        sr = safest_raw.get("route") or {}
+        section["safest_route"] = {
+            "score": safest_raw.get("score"),
+            "badge": safest_raw.get("badge"),
+            "travel_mode": safest_raw.get("travel_mode", "walking"),
+            "transit_segments": safest_raw.get("transit_segments", []),
+            "transit_label": safest_raw.get("transit_label"),
+            "walking_time_estimate": safest_raw.get("time_estimate"),
+            "walking_distance": safest_raw.get("distance"),
+            "walking_route": _parse_route_block(sr),
+            "incident_summary": safest_raw.get("incident_summary", {}),
+            "danger_zones": safest_raw.get("danger_zones", []),
+        }
 
     return section
 
@@ -505,11 +531,23 @@ def build_combined_output(
     safety_section = build_safety_section(crime_data)
 
     if safety_section["available"]:
+        n_routes = safety_section.get("routes_analyzed", 1)
         sc = safety_section["score"]
         badge = safety_section["badge"]
         n_inc = safety_section.get("incident_summary", {}).get("total_incidents", 0)
         n_zones = len(safety_section.get("danger_zones", []))
-        print(f"       Score: {sc}/100 [{badge}] — {n_inc} incidents, {n_zones} danger zones")
+        fastest_mode = safety_section.get("travel_mode", "walking").capitalize()
+        print(f"       Analyzed {n_routes} route(s)")
+        print(f"       Fastest ({fastest_mode}): {sc}/100 [{badge}] — {n_inc} incidents, {n_zones} danger zones")
+        if safety_section.get("transit_label"):
+            print(f"         via {safety_section['transit_label']}")
+        sr = safety_section.get("safest_route")
+        if sr and not safety_section.get("same_route", True):
+            safest_mode = sr.get("travel_mode", "walking").capitalize()
+            sr_inc = sr.get("incident_summary", {}).get("total_incidents", 0)
+            print(f"       Safest  ({safest_mode}): {sr['score']}/100 [{sr['badge']}] — {sr_inc} incidents")
+            if sr.get("transit_label"):
+                print(f"         via {sr['transit_label']}")
 
     routed_dist_m = None
     routed_dur_s = None

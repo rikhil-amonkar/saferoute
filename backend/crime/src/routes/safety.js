@@ -1,8 +1,85 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../db/supabase');
-const { getRouteData } = require('../services/googleMaps');
+const { getRouteData, getTransitRoute } = require('../services/googleMaps');
 const { calculateFinalScore, getBadgeColor } = require('../utils/math');
+
+async function scoreOneRoute(routeData) {
+    const geoJSONToScore = routeData.walkingGeoJSONLineString || routeData.geoJSONLineString;
+    const distanceForNorm = routeData.walkingDistanceMeters || routeData.distanceMeters;
+    const routeGeoJSON = JSON.stringify(geoJSONToScore);
+
+    const scoreQuery = `
+        SELECT COALESCE(SUM(danger_weight), 0) as raw_danger_score
+        FROM incidents_2026_cleaned
+        WHERE ST_DWithin(
+            the_geom::geography, 
+            ST_GeomFromGeoJSON($1)::geography, 
+            50 
+        );
+    `;
+
+    const incidentsQuery = `
+        SELECT
+            *,
+            ST_Y(the_geom::geometry) as incident_lat,
+            ST_X(the_geom::geometry) as incident_lng,
+            ST_Distance(
+                the_geom::geography,
+                ST_GeomFromGeoJSON($1)::geography
+            ) as distance_from_route_m
+        FROM incidents_2026_cleaned
+        WHERE ST_DWithin(
+            the_geom::geography,
+            ST_GeomFromGeoJSON($1)::geography,
+            50
+        )
+        ORDER BY danger_weight DESC
+        LIMIT 200;
+    `;
+
+    const [scoreResult, incidentsResult] = await Promise.all([
+        db.query(scoreQuery, [routeGeoJSON]),
+        db.query(incidentsQuery, [routeGeoJSON]),
+    ]);
+
+    const rawScore = scoreResult.rows[0].raw_danger_score;
+    const finalScore = calculateFinalScore(rawScore, distanceForNorm);
+    const badge = getBadgeColor(finalScore);
+    const miles = (routeData.distanceMeters * 0.000621371).toFixed(1);
+
+    const incidents = incidentsResult.rows.map(row => {
+        const { the_geom, geometry, 'Unnamed: 0': _idx, ...fields } = row;
+        return fields;
+    });
+
+    const dangerZones = buildDangerZones(incidents, geoJSONToScore.coordinates);
+
+    return {
+        score: finalScore,
+        badge,
+        raw_danger_score: parseFloat(rawScore) || 0,
+        time_estimate: Math.round(routeData.timeSeconds / 60) + " mins",
+        distance: miles + " mi",
+        travel_mode: routeData.travel_mode || 'walking',
+        transit_segments: routeData.transit_segments || [],
+        route: {
+            polyline_coordinates: routeData.geoJSONLineString.coordinates,
+            route_segments: routeData.route_segments || [],
+            distance_meters: routeData.distanceMeters,
+            duration_seconds: routeData.timeSeconds,
+            buffer_radius_m: 50,
+        },
+        incident_summary: {
+            total_incidents: incidents.length,
+            raw_danger_score: parseFloat(rawScore) || 0,
+            normalized_score: finalScore,
+            by_type: countByField(incidents, 'crime_type'),
+        },
+        danger_zones: dangerZones,
+        incidents,
+    };
+}
 
 router.post('/calculate-score', async (req, res) => {
     try {
@@ -15,77 +92,75 @@ router.post('/calculate-score', async (req, res) => {
             });
         }
 
-        const routeData = await getRouteData(start, end);
-        const routeGeoJSON = JSON.stringify(routeData.geoJSONLineString);
-
-        const scoreQuery = `
-            SELECT COALESCE(SUM(danger_weight), 0) as raw_danger_score
-            FROM incidents_2026_cleaned
-            WHERE ST_DWithin(
-                the_geom::geography, 
-                ST_GeomFromGeoJSON($1)::geography, 
-                50 
-            );
-        `;
-
-        const incidentsQuery = `
-            SELECT
-                *,
-                ST_Y(the_geom::geometry) as incident_lat,
-                ST_X(the_geom::geometry) as incident_lng,
-                ST_Distance(
-                    the_geom::geography,
-                    ST_GeomFromGeoJSON($1)::geography
-                ) as distance_from_route_m
-            FROM incidents_2026_cleaned
-            WHERE ST_DWithin(
-                the_geom::geography,
-                ST_GeomFromGeoJSON($1)::geography,
-                50
-            )
-            ORDER BY danger_weight DESC
-            LIMIT 200;
-        `;
-
-        const [scoreResult, incidentsResult] = await Promise.all([
-            db.query(scoreQuery, [routeGeoJSON]),
-            db.query(incidentsQuery, [routeGeoJSON]),
+        const [walkingRoutes, transitRoute] = await Promise.all([
+            getRouteData(start, end),
+            getTransitRoute(start, end).catch(err => {
+                console.warn('[safety] Transit route fetch failed:', err.message);
+                return null;
+            }),
         ]);
 
-        const rawScore = scoreResult.rows[0].raw_danger_score;
-        const finalScore = calculateFinalScore(rawScore, routeData.distanceMeters);
-        const badge = getBadgeColor(finalScore);
-        const miles = (routeData.distanceMeters * 0.000621371).toFixed(1);
+        const allRoutes = [...walkingRoutes];
+        if (transitRoute) {
+            allRoutes.push(transitRoute);
+        }
 
-        const incidents = incidentsResult.rows.map(row => {
-            const { the_geom, geometry, 'Unnamed: 0': _idx, ...fields } = row;
-            return fields;
-        });
+        console.log(`[safety] Scoring ${allRoutes.length} route(s): ${walkingRoutes.length} walking + ${transitRoute ? 1 : 0} transit`);
 
-        const dangerZones = buildDangerZones(incidents, routeData.geoJSONLineString.coordinates);
+        const scored = await Promise.all(allRoutes.map(r => scoreOneRoute(r)));
+
+        const fastestIdx = scored.reduce((best, cur, i) =>
+            cur.route.duration_seconds < scored[best].route.duration_seconds ? i : best, 0);
+
+        const safestIdx = scored.reduce((best, cur, i) =>
+            cur.score < scored[best].score ? i : best, 0);
+
+        const fastest = scored[fastestIdx];
+        const safest = scored[safestIdx];
+
+        const sameRoute = fastestIdx === safestIdx;
+
+        function buildTransitLabel(segments) {
+            if (!segments || segments.length === 0) return null;
+            return segments.map(s => {
+                const name = s.line_name || s.vehicle_name;
+                return `${s.vehicle_name} ${name}`.trim();
+            }).join(' → ');
+        }
 
         res.json({
             success: true,
-            score: finalScore,
-            badge: badge,
-            time_estimate: Math.round(routeData.timeSeconds / 60) + " mins",
-            distance: miles + " mi",
+            routes_analyzed: scored.length,
+            same_route: sameRoute,
+
+            score: fastest.score,
+            badge: fastest.badge,
+            time_estimate: fastest.time_estimate,
+            distance: fastest.distance,
+            travel_mode: fastest.travel_mode,
+            transit_segments: fastest.transit_segments,
+            transit_label: buildTransitLabel(fastest.transit_segments),
             route: {
                 start_input: start,
                 end_input: end,
-                polyline_coordinates: routeData.geoJSONLineString.coordinates,
-                distance_meters: routeData.distanceMeters,
-                duration_seconds: routeData.timeSeconds,
-                buffer_radius_m: 50,
+                ...fastest.route,
             },
-            incident_summary: {
-                total_incidents: incidents.length,
-                raw_danger_score: parseFloat(rawScore) || 0,
-                normalized_score: finalScore,
-                by_type: countByField(incidents, 'crime_type'),
+            incident_summary: fastest.incident_summary,
+            danger_zones: fastest.danger_zones,
+            incidents: fastest.incidents,
+
+            safest_route: {
+                score: safest.score,
+                badge: safest.badge,
+                time_estimate: safest.time_estimate,
+                distance: safest.distance,
+                travel_mode: safest.travel_mode,
+                transit_segments: safest.transit_segments,
+                transit_label: buildTransitLabel(safest.transit_segments),
+                route: safest.route,
+                incident_summary: safest.incident_summary,
+                danger_zones: safest.danger_zones,
             },
-            danger_zones: dangerZones,
-            incidents: incidents,
         });
 
     } catch (error) {

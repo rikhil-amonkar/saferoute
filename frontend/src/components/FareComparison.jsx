@@ -16,8 +16,8 @@ export function FareComparison({ fares }) {
       transition={{ duration: 0.5, delay: 0.15 }}
       className="glass rounded-2xl p-6"
     >
-      <h2 className="text-sm font-semibold text-neutral-500 uppercase tracking-wider mb-5">
-        Fare Estimates
+      <h2 className="text-xs font-bold text-neutral-500 uppercase tracking-wider mb-4">
+        Fare Comparison
       </h2>
 
       <div className="space-y-3">
