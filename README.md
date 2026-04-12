@@ -147,16 +147,15 @@ python run.py --start "30th Street Station" --end "City Hall"
 
 ---
 
-## Team
-
-| Area | Owners |
-|------|--------|
-| Frontend (React) | Roshan & Shaan |
-| Backend (Node / Express) | Rikhil |
-| Data pipeline (Python & PostGIS) | Wik |
-
----
-
 ## License / hackathon
 
 Built for **CodeFest** — refer to your event rules for licensing and attribution.
+
+---
+
+## Team
+
+- **Rikhil Amonkar** — Bachelor of Science in Computer Science, Drexel University
+- **Thathwik Podugu** — Bachelor of Science in Data Science, Temple University
+- **Shaan Gohel** — Bachelor of Science in Data Science, Drexel University
+- **Roshan Patel** — Bachelor of Science in Electrical and Computer Engineering, Drexel University
