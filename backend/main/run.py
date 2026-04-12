@@ -29,6 +29,14 @@ from zoneinfo import ZoneInfo
 _MAIN_DIR = pathlib.Path(__file__).resolve().parent
 _BACKEND_DIR = _MAIN_DIR.parent
 _REPO_ROOT = _BACKEND_DIR.parent
+
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv(_REPO_ROOT / ".env")
+except ImportError:
+    pass
+
 _SEPTA_DIR = _BACKEND_DIR / "septa"
 _FARES_DIR = _BACKEND_DIR / "fares"
 

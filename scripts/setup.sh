@@ -50,10 +50,6 @@ if [[ ! -f "$ROOT/.env" ]]; then
 else
   echo "      .env already exists (left unchanged)."
 fi
-if [[ ! -f "$ROOT/frontend/.env" ]] && [[ -f "$ROOT/frontend/.env.example" ]]; then
-  cp "$ROOT/frontend/.env.example" "$ROOT/frontend/.env"
-  echo "      Created frontend/.env from frontend/.env.example"
-fi
 
 echo ""
 echo "Setup complete."

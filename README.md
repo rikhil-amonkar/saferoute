@@ -62,18 +62,15 @@ npm run setup
 # or: make setup
 ```
 
-This creates `.venv/`, runs `pip install -r requirements.txt`, installs Node deps in `backend/crime` and `frontend`, and copies `.env.example` files if missing.
+This creates `.venv/`, runs `pip install -r requirements.txt`, installs Node deps in `backend/crime` and `frontend`, and copies root `.env.example` → `.env` if missing.
 
 ### 3. Configure environment
 
-Edit **repo root** `.env` (see `docs/ENVIRONMENT.md`):
+Copy **`.env.example`** → **`.env`** at the **repo root** (one file for everything). Edit (see `docs/ENVIRONMENT.md`):
 
 - `GOOGLE_MAPS_API_KEY` — server key  
 - `DATABASE_URL` — Postgres  
-- `CRIME_PORT=8000` — must match the FastAPI client (default)
-
-Edit **`frontend/.env`**:
-
+- `CRIME_PORT=8000` — must match the FastAPI client (default)  
 - `VITE_GOOGLE_MAPS_API_KEY` — browser key with referrer restrictions  
 - `VITE_API_URL=http://localhost:8080`
 

@@ -1,51 +1,40 @@
 # Environment variables
 
-Configuration is split between **repo root `.env`** (backend/crime load order) and **`frontend/.env`** (Vite public vars).
+Use **one file**: **`.env` at the repository root** (copy from `.env.example`). Do not commit `.env`.
 
-## Loading order (Node Crime API)
+It is loaded by:
 
-`backend/crime/loadEnv.js` loads:
+- **Node crime API** — `backend/crime/loadEnv.js` (repo root `.env`, then optional parent-folder `.env` for overrides)
+- **Vite frontend** — `frontend/vite.config.js` sets `envDir` to the repo root so `VITE_*` variables are picked up from the same file
+- **FastAPI** — `backend/main/server.py` loads the root `.env` via `python-dotenv` before handling requests
+- **CLI `python run.py`** — `backend/main/run.py` loads the root `.env` the same way
 
-1. **Parent** of the repo: `../../.env` (e.g. a shared Hackathons folder).
-2. **Repo root**: `.env` (local overrides; dotenv does not override existing keys).
-
-So shared secrets can live one level above the repo; repo-local `.env` fills gaps.
-
-## Root `.env` (backend + crime)
+## Root `.env` variables
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `GOOGLE_MAPS_API_KEY` | Yes | Server-side Google APIs (Directions, Geocoding, etc.) for Crime API and Python orchestration. |
-| `DATABASE_URL` | Yes* | Postgres connection string for incident data. *Required for live scoring. |
-| `CRIME_PORT` | Optional | Port for Express crime API. **Should be `8000`** to match FastAPI’s `call_crime_api` default. |
+| `DATABASE_URL` | Yes* | Postgres connection for incident data. *Required for live crime scoring. |
+| `GOOGLE_MAPS_API_KEY` | Yes | Server-side Google APIs (Directions, Geocoding, Routes/Transit) for crime + Python. |
+| `CRIME_PORT` | Optional | Port for the Express crime API. Default `8000`; must match what FastAPI calls. |
+| `CRIME_SERVICE_HOST` | Optional | Host for the crime API from Python (default `127.0.0.1`). |
+| `VITE_API_URL` | Yes (frontend) | Base URL for FastAPI (e.g. `http://localhost:8080`). No trailing slash. |
+| `VITE_GOOGLE_MAPS_API_KEY` | Yes (frontend) | **Browser** key: Maps JavaScript API + Places; restrict referrers to your origins. |
 
-Optional tuning:
+Optional tuning (see `.env.example` comments and `backend/crime` code):
 
 | Variable | Default | Description |
 |----------|---------|-------------|
+| `CRIME_STATION_BUFFER_M` | `160` | Buffer (m) around transit stops for scoring. |
+| `CRIME_RIDESHARE_BUFFER_M` | `30` | Pickup/drop-off radius (m) for Uber scoring. |
+| `CRIME_RIDESHARE_MIN_FINAL_SCORE` | `45` | Floor for displayed rideshare safety score. |
+| `CRIME_INCIDENT_DETAIL_LIMIT` | `100` | Max incident rows for UI. |
 | `CRIME_MAX_WALKING_ROUTES` | (internal) | Cap walking alternatives. |
-| `CRIME_DIRECTIONS_ALTERNATIVES` | `true` | Set to `false` to disable alternative routes. |
-| `CRIME_INCIDENT_DETAIL_LIMIT` | `100` | Max incident rows returned for UI clustering. |
+| `CRIME_DIRECTIONS_ALTERNATIVES` | `true` | Set `false` to disable alternative walking routes. |
 
-Copy from `.env.example` at repo root.
-
-## Frontend `frontend/.env`
-
-Vite exposes only variables prefixed with `VITE_`.
-
-| Variable | Description |
-|----------|-------------|
-| `VITE_API_URL` | Base URL for FastAPI (default `http://localhost:8080`). |
-| `VITE_GOOGLE_MAPS_API_KEY` | **Browser** key: Maps JavaScript API + Places for autocomplete and map. Restrict by HTTP referrer to your dev/prod origins. |
-
-Copy from `frontend/.env.example`.
-
-## Python (FastAPI / `run.py`)
-
-The combined backend reads `GOOGLE_MAPS_API_KEY` and `CRIME_PORT` from the environment (typically the same shell env after sourcing `.env` or exporting in your process manager). When using `uvicorn` from `backend/main`, ensure the working directory and env load match your deployment.
+Copy from **`.env.example`** at the repo root only — `frontend/.env` is no longer used.
 
 ## Production notes
 
 - Rotate keys if exposed; use separate keys for browser vs server.
-- Prefer HTTPS in production; update CORS and Maps referrer restrictions accordingly.
+- Prefer HTTPS in production; update Maps referrer restrictions and set `VITE_API_URL` to your API URL.
 - Do not commit `.env` — it is gitignored.

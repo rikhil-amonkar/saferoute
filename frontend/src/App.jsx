@@ -169,8 +169,8 @@ export default function App() {
         {!String(GMAPS_KEY || '').trim() && (
           <div className="max-w-[1400px] mx-auto px-4 pt-3">
             <div className="rounded-lg border border-red-200 bg-red-50/95 px-3 py-2 text-sm text-red-800">
-              Set <code className="text-xs font-mono">VITE_GOOGLE_MAPS_API_KEY</code> in{' '}
-              <code className="text-xs font-mono">frontend/.env</code> and restart{' '}
+              Set <code className="text-xs font-mono">VITE_GOOGLE_MAPS_API_KEY</code> in the repo root{' '}
+              <code className="text-xs font-mono">.env</code> and restart{' '}
               <code className="text-xs font-mono">npm run dev</code> for address autocomplete.
             </div>
           </div>

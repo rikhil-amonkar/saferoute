@@ -1,7 +1,7 @@
 /**
- * Load env from the CodeFest parent folder first (e.g. Hackathons/.env with DATABASE_URL),
- * then the repo root .env for local overrides. Dotenv does not override existing keys,
- * so values set by the parent file win when both define the same variable.
+ * Load env from the parent of the repo first (optional shared secrets),
+ * then the repo root `.env` (single file for Crime API, FastAPI, Vite `VITE_*`).
+ * Dotenv does not override existing keys, so the parent file wins when both define the same variable.
  */
 const path = require('path');
 const dotenv = require('dotenv');

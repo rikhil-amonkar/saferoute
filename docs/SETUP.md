@@ -22,9 +22,9 @@ This will:
 
 1. Create `.venv/` and `pip install -r requirements.txt` (root file is the single Python dependency list).
 2. `npm install` in `backend/crime` and `frontend`.
-3. Copy `.env.example` → `.env` and `frontend/.env.example` → `frontend/.env` if missing.
+3. Copy `.env.example` → `.env` at the repo root if missing (single env file for all services).
 
-Then edit `.env` and `frontend/.env` with real keys (see [ENVIRONMENT.md](./ENVIRONMENT.md)).
+Then edit `.env` with real keys (see [ENVIRONMENT.md](./ENVIRONMENT.md)).
 
 ## Manual install
 
@@ -106,5 +106,5 @@ python run.py --start "30th Street Station" --end "City Hall" -o saferoute_outpu
 |--------|-------------|
 | `Crime API unreachable` from Python | Start Node crime service; set `CRIME_PORT=8000` in `.env` to match `run.py` default. |
 | TLS / SSL errors calling Google | `pip install -r requirements.txt` includes `certifi`; on macOS also ensure system certs are current. |
-| Maps blank in browser | Set `VITE_GOOGLE_MAPS_API_KEY` in `frontend/.env`; enable Maps JavaScript API + Places; allow `http://localhost:5173/*` as referrer. |
+| Maps blank in browser | Set `VITE_GOOGLE_MAPS_API_KEY` in repo root `.env`; enable Maps JavaScript API + Places; allow `http://localhost:5173/*` as referrer. |
 | Database errors | Set `DATABASE_URL` in `.env`; ensure PostGIS and incident tables match what `backend/crime` expects. |

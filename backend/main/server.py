@@ -9,6 +9,16 @@ from __future__ import annotations
 import io
 import sys
 import contextlib
+from pathlib import Path
+
+try:
+    from dotenv import load_dotenv
+
+    _REPO_ROOT = Path(__file__).resolve().parents[2]
+    load_dotenv(_REPO_ROOT / ".env")
+except ImportError:
+    pass
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
