@@ -374,31 +374,115 @@ def _get_next_trains_data(origin_station: str, dest_station: str) -> list[dict] 
 
 
 # ---------------------------------------------------------------------------
-# Build fares section — uses actual routed distance when available
+# Google Directions API — driving route for rideshare
+# ---------------------------------------------------------------------------
+def get_driving_route(
+    start_lat: float,
+    start_lng: float,
+    end_lat: float,
+    end_lng: float,
+    api_key: str,
+) -> dict | None:
+    """Fetch actual driving route from Google Directions API.
+    Returns dict with polyline_coordinates, distance_meters, duration_seconds
+    or None on failure."""
+    params = urllib.parse.urlencode({
+        "origin": f"{start_lat},{start_lng}",
+        "destination": f"{end_lat},{end_lng}",
+        "mode": "driving",
+        "departure_time": "now",
+        "key": api_key,
+    })
+    url = f"https://maps.googleapis.com/maps/api/directions/json?{params}"
+    try:
+        import ssl
+        ctx = ssl.create_default_context()
+        try:
+            import certifi
+            ctx.load_verify_locations(certifi.where())
+        except ImportError:
+            ctx.check_hostname = False
+            ctx.verify_mode = ssl.CERT_NONE
+        req = urllib.request.Request(url, method="GET")
+        with urllib.request.urlopen(req, timeout=15, context=ctx) as resp:
+            data = json.loads(resp.read().decode())
+    except Exception as e:
+        print(f"  [driving route] request failed: {e}")
+        return None
+
+    if data.get("status") != "OK" or not data.get("routes"):
+        print(f"  [driving route] status={data.get('status')}")
+        return None
+
+    route = data["routes"][0]
+    leg = route["legs"][0]
+
+    distance_m = leg["distance"]["value"]
+    duration_s = leg["duration_in_traffic"]["value"] if "duration_in_traffic" in leg else leg["duration"]["value"]
+
+    overview = route.get("overview_polyline", {}).get("points", "")
+    coords = _decode_google_polyline(overview) if overview else []
+
+    return {
+        "polyline_coordinates": coords,
+        "distance_meters": distance_m,
+        "duration_seconds": duration_s,
+    }
+
+
+def _decode_google_polyline(encoded: str) -> list[list[float]]:
+    """Decode a Google encoded polyline into [[lng, lat], ...]."""
+    coords = []
+    idx, lat, lng = 0, 0, 0
+    while idx < len(encoded):
+        for is_lng in (False, True):
+            shift, result = 0, 0
+            while True:
+                b = ord(encoded[idx]) - 63
+                idx += 1
+                result |= (b & 0x1F) << shift
+                shift += 5
+                if b < 0x20:
+                    break
+            delta = ~(result >> 1) if (result & 1) else (result >> 1)
+            if is_lng:
+                lng += delta
+            else:
+                lat += delta
+        coords.append([lng / 1e5, lat / 1e5])
+    return coords
+
+
+# ---------------------------------------------------------------------------
+# Build fares section — uses actual Google driving route
 # ---------------------------------------------------------------------------
 def build_fares_data(
     start_lat: float,
     start_lng: float,
     end_lat: float,
     end_lng: float,
-    routed_distance_m: float | None = None,
-    routed_duration_s: float | None = None,
+    api_key: str,
 ) -> dict:
     straight = fares_mod.haversine_miles(start_lat, start_lng, end_lat, end_lng)
 
-    if routed_distance_m is not None:
-        road_miles = routed_distance_m * 0.000621371
-        distance_source = "google_directions_walking_route"
+    driving = get_driving_route(start_lat, start_lng, end_lat, end_lng, api_key)
+
+    if driving:
+        road_miles = driving["distance_meters"] * 0.000621371
+        drive_minutes = driving["duration_seconds"] / 60.0
+        distance_source = "google_directions_driving"
+        duration_source = "google_directions_driving"
+        drive_polyline = driving["polyline_coordinates"]
+        drive_distance_m = driving["distance_meters"]
+        drive_duration_s = driving["duration_seconds"]
     else:
         road_miles = fares_mod.estimate_road_miles(straight, road_factor=1.25)
-        distance_source = "haversine_estimated"
-
-    if routed_duration_s is not None:
-        drive_minutes = routed_duration_s / 60.0
-        duration_source = "google_directions_walking_route"
-    else:
         drive_minutes = fares_mod.estimate_duration_minutes(road_miles, avg_mph=22.0)
+        distance_source = "haversine_estimated"
         duration_source = "estimated_22mph"
+        drive_polyline = []
+        drive_distance_m = None
+        drive_duration_s = None
 
     current_hour = datetime.now(PHILADELPHIA_TZ).hour
     surge = fares_mod.get_surge_multiplier(hour=current_hour)
@@ -435,6 +519,9 @@ def build_fares_data(
             "surge_multiplier": surge,
             "surge_reason": surge_reasons.get(surge, f"surge {surge}x"),
             "estimates": fare_estimates,
+            "drive_polyline": drive_polyline,
+            "drive_distance_m": drive_distance_m,
+            "drive_duration_s": drive_duration_s,
         },
         "septa_fares": {
             "base_fare_usd": 2.50,
@@ -562,11 +649,10 @@ def build_combined_output(
         end_name, api_key, n=n_stops, transport=transport,
     )
 
-    print("[5/6] Calculating rideshare fare estimates...")
+    print("[5/6] Fetching driving route & calculating rideshare fares...")
     fares_section = build_fares_data(
         start_lat, start_lng, end_lat, end_lng,
-        routed_distance_m=routed_dist_m,
-        routed_duration_s=routed_dur_s,
+        api_key=api_key,
     )
 
     print("[6/6] Assembling final output...")

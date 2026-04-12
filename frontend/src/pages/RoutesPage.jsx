@@ -15,11 +15,34 @@ const badgeCfg = {
   Red: { bg: 'bg-red-50', text: 'text-red-700', ring: 'ring-red-200', icon: ShieldAlert, label: 'Caution' },
 }
 
+function scoreColor(score) {
+  if (score >= 70) return { bg: 'bg-emerald-50', text: 'text-emerald-700' }
+  if (score >= 50) return { bg: 'bg-lime-50', text: 'text-lime-700' }
+  if (score >= 30) return { bg: 'bg-amber-50', text: 'text-amber-700' }
+  if (score >= 15) return { bg: 'bg-orange-50', text: 'text-orange-700' }
+  return { bg: 'bg-red-50', text: 'text-red-700' }
+}
+
+function distanceIcon(route) {
+  if (route.isRideshare) return Car
+  if (route.isTransit) return transitIcon(route.transitSegments)
+  return Footprints
+}
+
 function transitIcon(segments) {
   const vt = segments?.[0]?.vehicle_type || ''
   if (vt === 'SUBWAY' || vt === 'HEAVY_RAIL') return TrainFront
   if (vt === 'COMMUTER_TRAIN' || vt === 'RAIL') return Train
   return Bus
+}
+
+function transitTypeLabel(seg) {
+  const vt = seg?.vehicle_type || ''
+  if (vt === 'BUS') return 'Bus'
+  if (vt === 'SUBWAY' || vt === 'HEAVY_RAIL') return 'Subway'
+  if (vt === 'COMMUTER_TRAIN' || vt === 'RAIL') return 'Train'
+  if (vt === 'TRAM') return 'Trolley'
+  return 'Transit'
 }
 
 function formatETTime(isoStr) {
@@ -29,6 +52,35 @@ function formatETTime(isoStr) {
     if (isNaN(d.getTime())) return null
     return d.toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', hour12: true })
   } catch { return null }
+}
+
+function formatDuration(seconds) {
+  if (!seconds) return null
+  const m = Math.round(seconds / 60)
+  return `${m} min`
+}
+
+function formatDistance(meters) {
+  if (!meters) return null
+  const mi = (meters * 0.000621371).toFixed(1)
+  return `${mi} mi`
+}
+
+function fmtMeters(m) {
+  if (!m || m <= 0) return null
+  if (m < 160) return `${Math.round(m)} ft`
+  return `${(m * 0.000621371).toFixed(2)} mi`
+}
+
+function fmtSec(s) {
+  if (!s || s <= 0) return null
+  const m = Math.round(s / 60)
+  return m < 1 ? '< 1 min' : `${m} min`
+}
+
+function getWalkingSegments(routeSegs) {
+  if (!routeSegs || routeSegs.length === 0) return []
+  return routeSegs.filter(s => s.mode === 'walking')
 }
 
 function buildRoutes(data) {
@@ -60,6 +112,7 @@ function buildRoutes(data) {
     dangerZones: safest.danger_zones || safety.danger_zones || [],
     isTransit: safestIsTransit,
     isRideshare: false,
+    ridesharePolyline: null,
     incidents: safest.incident_summary?.total_incidents ?? safety.incident_summary?.total_incidents ?? 0,
     zones: safest.danger_zones?.length ?? safety.danger_zones?.length ?? 0,
   })
@@ -84,6 +137,7 @@ function buildRoutes(data) {
       dangerZones: safety.danger_zones || [],
       isTransit: fastIsTransit,
       isRideshare: false,
+      ridesharePolyline: null,
       incidents: safety.incident_summary?.total_incidents ?? 0,
       zones: safety.danger_zones?.length ?? 0,
     })
@@ -91,8 +145,11 @@ function buildRoutes(data) {
 
   const rs = fares?.rideshare
   if (rs?.estimates) {
-    const driveTime = `~${Math.round(rs.estimated_drive_minutes || 0)} min`
-    const driveDist = `${(rs.road_miles || 0).toFixed(1)} mi`
+    const drivePoly = rs.drive_polyline || []
+    const driveDistM = rs.drive_distance_m
+    const driveDurS = rs.drive_duration_s
+    const driveTime = driveDurS ? formatDuration(driveDurS) : `~${Math.round(rs.estimated_drive_minutes || 0)} min`
+    const driveDist = driveDistM ? formatDistance(driveDistM) : `${(rs.road_miles || 0).toFixed(1)} mi`
     const surgeNote = rs.surge_multiplier > 1 ? ` (${rs.surge_reason})` : ''
 
     for (const [key, est] of Object.entries(rs.estimates)) {
@@ -103,7 +160,7 @@ function buildRoutes(data) {
         sublabel: `Direct ride${surgeNote}`,
         mode: 'rideshare',
         icon: Car,
-        score: 100,
+        score: 75,
         badge: 'Green',
         time: driveTime,
         distance: driveDist,
@@ -114,12 +171,14 @@ function buildRoutes(data) {
         dangerZones: [],
         isTransit: false,
         isRideshare: true,
+        ridesharePolyline: drivePoly.length > 0 ? drivePoly : null,
         incidents: 0,
         zones: 0,
       })
     }
   }
 
+  routes.sort((a, b) => b.score - a.score)
   return routes.map((r, i) => ({ ...r, rank: i + 1 }))
 }
 
@@ -133,15 +192,11 @@ export default function RoutesPage({ data }) {
   if (!data || routes.length === 0) return null
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.3 }}
-    >
-      <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-4">
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
+      <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-4">
         {/* Sidebar */}
-        <div className="lg:row-span-2 space-y-2 order-2 lg:order-1">
-          <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider px-1 mb-1">
+        <div className="lg:row-span-2 space-y-2.5 order-2 lg:order-1">
+          <p className="text-sm font-extrabold text-neutral-600 uppercase tracking-wider px-1 mb-2">
             {routes.length} routes · ranked by safety
           </p>
           {routes.map((route) => (
@@ -163,7 +218,8 @@ export default function RoutesPage({ data }) {
             locations={data.locations}
             isTransit={selected?.isTransit}
             isRideshare={selected?.isRideshare}
-            className="h-[350px] lg:h-[420px]"
+            ridesharePolyline={selected?.ridesharePolyline}
+            className="h-[350px] lg:h-[440px]"
           />
         </div>
 
@@ -173,7 +229,7 @@ export default function RoutesPage({ data }) {
         </div>
       </div>
 
-      <p className="text-center text-[10px] text-neutral-400 mt-4 pb-4">
+      <p className="text-center text-xs text-neutral-400 mt-4 pb-4">
         {data.meta?.generated_at_et} · SafeRoute v{data.meta?.version}
       </p>
     </motion.div>
@@ -190,56 +246,50 @@ function SidebarCard({ route, isActive, onClick }) {
       onClick={onClick}
       whileTap={{ scale: 0.98 }}
       className={cn(
-        'w-full text-left rounded-xl p-3 transition-all duration-200 border',
+        'w-full text-left rounded-xl p-3.5 transition-all duration-200 border',
         isActive
           ? 'bg-white shadow-md border-green-200/80 ring-1 ring-green-100'
           : 'bg-white/50 border-neutral-200/40 hover:bg-white/80 hover:border-neutral-200/60'
       )}
     >
-      <div className="flex items-start gap-2.5">
-        <div className="flex items-center justify-center shrink-0">
-          <span className={cn(
-            'text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center',
-            isActive ? 'bg-green-600 text-white' : 'bg-neutral-200 text-neutral-500'
-          )}>
-            {route.rank}
-          </span>
-        </div>
+      <div className="flex items-start gap-3">
+        <span className={cn(
+          'text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5',
+          isActive ? 'bg-green-600 text-white' : 'bg-neutral-200 text-neutral-500'
+        )}>
+          {route.rank}
+        </span>
 
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5 mb-1">
-            <span className="text-sm font-semibold text-neutral-900 truncate">{route.label}</span>
+          <span className="text-sm font-bold text-neutral-900 block mb-1">{route.label}</span>
+
+          <div className={cn('inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold mb-2',
+            route.isRideshare ? 'bg-neutral-900 text-white' : route.isTransit ? 'bg-blue-50 text-blue-700' : 'bg-neutral-100 text-neutral-600'
+          )}>
+            <Icon className="h-3.5 w-3.5" />
+            {route.sublabel}
           </div>
 
-          <div className="flex items-center gap-1.5 mb-1.5">
-            <div className={cn('inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold',
-              route.isRideshare ? 'bg-neutral-900 text-white' : route.isTransit ? 'bg-blue-50 text-blue-700' : 'bg-neutral-100 text-neutral-600'
-            )}>
-              <Icon className="h-3 w-3" />
-              {route.sublabel}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 text-[11px] text-neutral-500">
+          <div className="flex items-center gap-3 text-xs text-neutral-500">
             <span className="flex items-center gap-1">
-              <Clock className="h-3 w-3" />
+              <Clock className="h-3.5 w-3.5" />
               {route.time}
             </span>
             <span className="flex items-center gap-1">
-              <Footprints className="h-3 w-3" />
+              {(() => { const DI = distanceIcon(route); return <DI className="h-3.5 w-3.5" /> })()}
               {route.distance}
             </span>
           </div>
         </div>
 
-        <div className="flex flex-col items-end gap-1 shrink-0">
-          <div className={cn(
-            'w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold',
-            cfg.bg, cfg.text
-          )}>
+        <div className="flex flex-col items-end gap-1.5 shrink-0">
+          <div className={cn('w-9 h-9 rounded-lg flex items-center justify-center text-sm font-bold', scoreColor(route.score).bg, scoreColor(route.score).text)}>
             {route.score}
           </div>
-          <span className="text-[10px] font-bold text-neutral-800">{route.fare}</span>
+          <span className={cn(
+            'text-xs font-bold',
+            route.fare === 'Free' ? 'text-green-600' : 'text-neutral-800'
+          )}>{route.fare}</span>
         </div>
       </div>
     </motion.button>
@@ -255,36 +305,67 @@ function RouteDescription({ route, data }) {
   const fares = data.fares
   const septaFare = fares?.septa_fares?.base_fare_usd
 
+  const walkSegs = getWalkingSegments(route.routeSegments)
+  const firstWalk = walkSegs[0]
+  const lastWalk = walkSegs[walkSegs.length - 1]
+
   const costRows = []
   const distRows = []
 
   if (route.isRideshare) {
     const rs = fares?.rideshare
     const est = rs?.estimates?.[route.id]
-    costRows.push({ label: route.label, amount: est?.fare_display || route.fare })
+    costRows.push({ label: route.label, amount: est?.fare_display || route.fare, free: false })
     distRows.push({ label: 'Drive', distance: route.distance, time: route.time })
   } else if (route.isTransit && route.transitSegments.length > 0) {
-    costRows.push({ label: 'Walk to stop', amount: 'Free' })
+    const walkToLabel = firstWalk
+      ? `Walk to stop (${fmtMeters(firstWalk.distance_meters) || '—'}, ${fmtSec(firstWalk.duration_seconds) || '—'})`
+      : 'Walk to stop'
+    costRows.push({ label: walkToLabel, amount: 'Free', free: true })
+
     for (const seg of route.transitSegments) {
+      const typeLabel = transitTypeLabel(seg)
+      const name = seg.line_name || seg.vehicle_name || 'Transit'
       costRows.push({
-        label: `${seg.line_name || seg.vehicle_name || 'Transit'} fare`,
+        label: `${typeLabel} #${name} fare`,
         amount: septaFare ? `$${septaFare.toFixed(2)}` : '$2.50',
+        free: false,
       })
     }
-    costRows.push({ label: 'Walk to destination', amount: 'Free' })
 
-    distRows.push({ label: 'Walk to stop', distance: '—', time: '—' })
+    const walkFromLabel = lastWalk && walkSegs.length > 1
+      ? `Walk to destination (${fmtMeters(lastWalk.distance_meters) || '—'}, ${fmtSec(lastWalk.duration_seconds) || '—'})`
+      : 'Walk to destination'
+    costRows.push({ label: walkFromLabel, amount: 'Free', free: true })
+
+    const walkToDist = fmtMeters(firstWalk?.distance_meters)
+    const walkToTime = fmtSec(firstWalk?.duration_seconds)
+    distRows.push({
+      label: 'Walk to stop',
+      distance: walkToDist || '—',
+      time: walkToTime || '—',
+    })
+
     for (const seg of route.transitSegments) {
+      const typeLabel = transitTypeLabel(seg)
+      const name = seg.line_name || seg.vehicle_name || 'Transit'
       const depTime = formatETTime(seg.departure_time)
       distRows.push({
-        label: `${seg.line_name || seg.vehicle_name || 'Transit'} (${seg.num_stops} stops)`,
+        label: `${typeLabel} #${name} (${seg.num_stops} stops)`,
         distance: '—',
         time: depTime ? `departs ${depTime}` : '—',
       })
     }
-    distRows.push({ label: 'Walk to destination', distance: '—', time: '—' })
+
+    const walkFromDist = lastWalk && walkSegs.length > 1 ? fmtMeters(lastWalk.distance_meters) : null
+    const walkFromTime = lastWalk && walkSegs.length > 1 ? fmtSec(lastWalk.duration_seconds) : null
+    distRows.push({
+      label: 'Walk to destination',
+      distance: walkFromDist || '—',
+      time: walkFromTime || '—',
+    })
   } else {
-    costRows.push({ label: 'Walking', amount: 'Free' })
+    costRows.push({ label: 'Walking', amount: 'Free', free: true })
     distRows.push({ label: 'Walk entire route', distance: route.distance, time: route.time })
   }
 
@@ -293,88 +374,93 @@ function RouteDescription({ route, data }) {
     : route.isTransit
       ? (septaFare ? `$${septaFare.toFixed(2)}` : '$2.50')
       : 'Free'
+  const totalIsFree = totalFare === 'Free'
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: 0.05 }}
-      className="glass rounded-2xl px-5 py-4 space-y-4"
+      className="glass rounded-2xl px-6 py-5 space-y-5"
     >
       {/* Score + badge row */}
-      <div className="flex items-center gap-3">
-        <div className={cn('flex items-center justify-center w-10 h-10 rounded-xl text-base font-bold', cfg.bg, cfg.text)}>
+      <div className="flex items-center gap-4">
+        <div className={cn('flex items-center justify-center w-12 h-12 rounded-xl text-lg font-bold', scoreColor(route.score).bg, scoreColor(route.score).text)}>
           {route.score}
         </div>
-        <div className={cn('inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold ring-1', cfg.bg, cfg.text, cfg.ring)}>
-          <BadgeIcon className="h-3.5 w-3.5" />
+        <div className={cn('inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold ring-1', cfg.bg, cfg.text, cfg.ring)}>
+          <BadgeIcon className="h-4 w-4" />
           {cfg.label}
         </div>
-        <span className="text-xs text-neutral-400 ml-auto">{route.time} · {route.distance}</span>
+        <span className="text-sm text-neutral-400 ml-auto">{route.time} · {route.distance}</span>
       </div>
 
       {/* Journey flow */}
       <div>
-        <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-2">Journey</p>
-        <JourneyFlow route={route} />
+        <h3 className="text-base font-extrabold text-neutral-900 mb-3 border-b border-neutral-200/50 pb-2">Journey</h3>
+        <JourneyFlow route={route} walkSegs={walkSegs} />
       </div>
 
       {/* Cost breakdown */}
       <div>
-        <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-2">Cost</p>
-        <div className="space-y-1">
+        <h3 className="text-base font-extrabold text-neutral-900 mb-3 border-b border-neutral-200/50 pb-2">Cost</h3>
+        <div className="space-y-2">
           {costRows.map((r, i) => (
-            <div key={i} className="flex justify-between text-xs">
+            <div key={i} className="flex justify-between text-sm">
               <span className="text-neutral-500">{r.label}</span>
-              <span className="font-medium text-neutral-700">{r.amount}</span>
+              <span className={cn('font-medium', r.free ? 'text-green-600 font-semibold' : 'text-neutral-700')}>
+                {r.amount}
+              </span>
             </div>
           ))}
-          <div className="flex justify-between text-xs pt-1 border-t border-neutral-100">
-            <span className="font-semibold text-neutral-700">Total</span>
-            <span className="font-bold text-neutral-900">{totalFare}</span>
+          <div className="flex justify-between text-sm pt-2 border-t border-neutral-200/60">
+            <span className="font-bold text-neutral-800">Total</span>
+            <span className={cn('font-bold', totalIsFree ? 'text-green-600' : 'text-neutral-900')}>
+              {totalFare}
+            </span>
           </div>
         </div>
       </div>
 
       {/* Distance breakdown */}
       <div>
-        <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-2">Distance & Time</p>
-        <div className="space-y-1">
+        <h3 className="text-base font-extrabold text-neutral-900 mb-3 border-b border-neutral-200/50 pb-2">Distance & Time</h3>
+        <div className="space-y-2">
           {distRows.map((r, i) => (
-            <div key={i} className="flex justify-between text-xs">
+            <div key={i} className="flex justify-between text-sm">
               <span className="text-neutral-500">{r.label}</span>
               <span className="font-medium text-neutral-700">{r.distance} · {r.time}</span>
             </div>
           ))}
-          <div className="flex justify-between text-xs pt-1 border-t border-neutral-100">
-            <span className="font-semibold text-neutral-700">Total</span>
+          <div className="flex justify-between text-sm pt-2 border-t border-neutral-200/60">
+            <span className="font-bold text-neutral-800">Total</span>
             <span className="font-bold text-neutral-900">{route.distance} · {route.time}</span>
           </div>
         </div>
       </div>
 
-      {/* Incident note */}
+      {/* Notes */}
       {route.incidents > 0 && (
-        <div className="flex items-center gap-2 text-xs text-neutral-400 pt-1">
-          <AlertTriangle className="h-3.5 w-3.5" />
+        <div className="flex items-center gap-2 text-sm text-neutral-500 pt-1">
+          <AlertTriangle className="h-4 w-4" />
           {route.incidents} incidents near walking path · {route.zones} danger zones
         </div>
       )}
 
       {route.isRideshare && (
-        <p className="text-xs text-neutral-400">
+        <p className="text-sm text-neutral-400">
           No walking exposure — you're in a vehicle the entire trip. Safety score is 100.
         </p>
       )}
 
       {!route.isRideshare && route.isTransit && (
-        <p className="text-xs text-neutral-400">
+        <p className="text-sm text-neutral-400">
           Green on map = walking (crime data applies). Black = on transit (safe inside vehicle).
         </p>
       )}
 
       {!route.isRideshare && !route.isTransit && (
-        <p className="text-xs text-neutral-400">
+        <p className="text-sm text-neutral-400">
           Entire route is walking — all incident circles on the map are relevant to your path.
         </p>
       )}
@@ -383,50 +469,54 @@ function RouteDescription({ route, data }) {
 }
 
 
-function JourneyFlow({ route }) {
+function JourneyFlow({ route, walkSegs }) {
   if (route.isRideshare) {
     return (
-      <div className="flex items-center gap-1.5 flex-wrap">
+      <div className="flex items-center gap-2 flex-wrap">
         <Pill icon={Navigation} label="Pickup" />
-        <ArrowRight className="h-3 w-3 text-neutral-300" />
+        <ArrowRight className="h-4 w-4 text-neutral-300" />
         <Pill icon={Car} label={`${route.label} · ${route.time}`} dark />
-        <ArrowRight className="h-3 w-3 text-neutral-300" />
+        <ArrowRight className="h-4 w-4 text-neutral-300" />
         <Pill icon={MapPin} label="Drop off" />
       </div>
     )
   }
 
   if (route.isTransit && route.transitSegments.length > 0) {
+    const firstWalk = walkSegs?.[0]
+    const lastWalk = walkSegs?.length > 1 ? walkSegs[walkSegs.length - 1] : null
+    const walkToTime = fmtSec(firstWalk?.duration_seconds)
+    const walkFromTime = fmtSec(lastWalk?.duration_seconds)
+
     return (
-      <div className="flex items-center gap-1.5 flex-wrap">
-        <Pill icon={Footprints} label="Walk" green />
-        <ArrowRight className="h-3 w-3 text-neutral-300" />
+      <div className="flex items-center gap-2 flex-wrap">
+        <Pill icon={Footprints} label={walkToTime ? `Walk ${walkToTime}` : 'Walk'} green />
+        <ArrowRight className="h-4 w-4 text-neutral-300" />
         {route.transitSegments.map((seg, i) => {
           const Icon = transitIcon([seg])
+          const typeLabel = transitTypeLabel(seg)
+          const name = seg.line_name || seg.vehicle_name || ''
           const depTime = formatETTime(seg.departure_time)
+          const pillLabel = `${typeLabel} #${name} · ${seg.num_stops} stops${depTime ? ` · ${depTime}` : ''}`
           return (
             <div key={i} className="contents">
-              <Pill
-                icon={Icon}
-                label={`${seg.line_name || seg.vehicle_name || 'Transit'} · ${seg.num_stops} stops${depTime ? ` · ${depTime}` : ''}`}
-                dark
-              />
-              {i < route.transitSegments.length - 1 && <ArrowRight className="h-3 w-3 text-neutral-300" />}
+              <Pill icon={Icon} label={pillLabel} dark />
+              {i < route.transitSegments.length - 1 && <ArrowRight className="h-4 w-4 text-neutral-300" />}
             </div>
           )
         })}
-        <ArrowRight className="h-3 w-3 text-neutral-300" />
-        <Pill icon={Footprints} label="Walk" green />
-        <ArrowRight className="h-3 w-3 text-neutral-300" />
+        <ArrowRight className="h-4 w-4 text-neutral-300" />
+        <Pill icon={Footprints} label={walkFromTime ? `Walk ${walkFromTime}` : 'Walk'} green />
+        <ArrowRight className="h-4 w-4 text-neutral-300" />
         <Pill icon={MapPin} label="Arrive" />
       </div>
     )
   }
 
   return (
-    <div className="flex items-center gap-1.5 flex-wrap">
+    <div className="flex items-center gap-2 flex-wrap">
       <Pill icon={Footprints} label={`Walk ${route.distance}`} green />
-      <ArrowRight className="h-3 w-3 text-neutral-300" />
+      <ArrowRight className="h-4 w-4 text-neutral-300" />
       <Pill icon={MapPin} label="Arrive" />
     </div>
   )
@@ -435,12 +525,12 @@ function JourneyFlow({ route }) {
 function Pill({ icon: Icon, label, green, dark }) {
   return (
     <div className={cn(
-      'inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium',
-      green ? 'bg-green-50 text-green-700' :
+      'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold',
+      green ? 'bg-green-700 text-white' :
         dark ? 'bg-neutral-900 text-white' :
           'bg-neutral-100 text-neutral-600'
     )}>
-      <Icon className="h-3 w-3" />
+      <Icon className="h-4 w-4" />
       {label}
     </div>
   )

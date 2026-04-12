@@ -113,7 +113,7 @@ router.post('/calculate-score', async (req, res) => {
             cur.route.duration_seconds < scored[best].route.duration_seconds ? i : best, 0);
 
         const safestIdx = scored.reduce((best, cur, i) =>
-            cur.score < scored[best].score ? i : best, 0);
+            cur.score > scored[best].score ? i : best, 0);
 
         const fastest = scored[fastestIdx];
         const safest = scored[safestIdx];

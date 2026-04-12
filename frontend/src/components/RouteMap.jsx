@@ -1,4 +1,4 @@
-import { Component, useMemo, useEffect } from 'react'
+import { Component, useMemo, useEffect, useState, useCallback } from 'react'
 import { Map, useMap, useApiIsLoaded, Polyline, Circle } from '@vis.gl/react-google-maps'
 import { motion } from 'framer-motion'
 
@@ -56,6 +56,10 @@ function isNearWalking(zone, walkSegs, threshold = 0.003) {
   return false
 }
 
+function metersPerPixelAtZoom(lat, zoom) {
+  return (156543.03392 * Math.cos(lat * Math.PI / 180)) / Math.pow(2, zoom)
+}
+
 function BoundsController({ allCoords }) {
   const map = useMap()
   useEffect(() => {
@@ -70,29 +74,55 @@ function BoundsController({ allCoords }) {
   return null
 }
 
-function MapContent({ segments, coords, zones, startCoord, endCoord, hasSegments, isRideshare }) {
+function useZoomRadius(defaultPixels = 8) {
+  const map = useMap()
+  const [radius, setRadius] = useState(20)
+
+  const update = useCallback(() => {
+    if (!map) return
+    const zoom = map.getZoom()
+    const center = map.getCenter()
+    if (!zoom || !center) return
+    const mpp = metersPerPixelAtZoom(center.lat(), zoom)
+    setRadius(Math.max(2, mpp * defaultPixels))
+  }, [map, defaultPixels])
+
+  useEffect(() => {
+    if (!map) return
+    update()
+    const listener = map.addListener('zoom_changed', update)
+    return () => listener?.remove?.() || google.maps.event.removeListener(listener)
+  }, [map, update])
+
+  return radius
+}
+
+function MapContent({ segments, coords, zones, startCoord, endCoord, hasSegments, isRideshare, rideshareCoords }) {
+  const markerRadius = useZoomRadius(8)
+
   const allCoords = useMemo(() => {
     const pts = []
-    if (coords) pts.push(...coords)
+    if (rideshareCoords) pts.push(...rideshareCoords)
+    else if (coords) pts.push(...coords)
     else if (segments) pts.push(...segments.flatMap(s => s.coords))
     if (startCoord) pts.push(startCoord)
     if (endCoord) pts.push(endCoord)
     return pts.length > 0 ? pts : null
-  }, [coords, segments, startCoord, endCoord])
+  }, [coords, segments, startCoord, endCoord, rideshareCoords])
 
   return (
     <>
       <BoundsController allCoords={allCoords} />
 
-      {isRideshare && startCoord && endCoord && (
-        <Polyline
-          path={[startCoord, endCoord]}
-          strokeColor="#111111"
-          strokeWeight={3}
-          strokeOpacity={0.3}
-          zIndex={1}
-          options={{ strokePattern: [{ icon: { path: 'M 0,-1 0,1', strokeOpacity: 0.4, scale: 3 }, offset: '0', repeat: '12px' }] }}
-        />
+      {isRideshare && rideshareCoords && rideshareCoords.length > 1 && (
+        <>
+          <Polyline path={rideshareCoords} strokeColor="#11111115" strokeWeight={10} strokeOpacity={1} zIndex={1} />
+          <Polyline path={rideshareCoords} strokeColor="#111111" strokeWeight={4} strokeOpacity={0.7} zIndex={2} />
+        </>
+      )}
+
+      {isRideshare && (!rideshareCoords || rideshareCoords.length < 2) && startCoord && endCoord && (
+        <Polyline path={[startCoord, endCoord]} strokeColor="#111111" strokeWeight={3} strokeOpacity={0.3} zIndex={1} />
       )}
 
       {!isRideshare && hasSegments && segments.map((seg, i) => (
@@ -132,10 +162,10 @@ function MapContent({ segments, coords, zones, startCoord, endCoord, hasSegments
       ))}
 
       {startCoord && (
-        <Circle center={startCoord} radius={20} strokeColor="#16a34a" strokeWeight={3} strokeOpacity={1} fillColor="#ffffff" fillOpacity={1} zIndex={10} clickable={false} />
+        <Circle center={startCoord} radius={markerRadius} strokeColor="#16a34a" strokeWeight={3} strokeOpacity={1} fillColor="#ffffff" fillOpacity={1} zIndex={10} clickable={false} />
       )}
       {endCoord && (
-        <Circle center={endCoord} radius={20} strokeColor="#111111" strokeWeight={3} strokeOpacity={1} fillColor="#111111" fillOpacity={1} zIndex={10} clickable={false} />
+        <Circle center={endCoord} radius={markerRadius} strokeColor="#111111" strokeWeight={3} strokeOpacity={1} fillColor="#111111" fillOpacity={1} zIndex={10} clickable={false} />
       )}
     </>
   )
@@ -148,12 +178,14 @@ export function RouteMap({
   locations,
   isTransit = false,
   isRideshare = false,
+  ridesharePolyline,
   className = '',
 }) {
   const apiIsLoaded = useApiIsLoaded()
 
   const segments = useMemo(() => parseSegments(routeSegments), [routeSegments])
   const coords = useMemo(() => parseCoords(polylineCoordinates), [polylineCoordinates])
+  const rideshareCoords = useMemo(() => parseCoords(ridesharePolyline), [ridesharePolyline])
 
   const hasSegments = segments && segments.length > 0
   const walkSegs = hasSegments ? segments.filter(s => s.mode === 'walking') : null
@@ -168,7 +200,9 @@ export function RouteMap({
   const endCoord = locations?.end?.coordinates || null
   const center = coords
     ? coords[Math.floor(coords.length / 2)]
-    : startCoord || { lat: 39.9526, lng: -75.1652 }
+    : rideshareCoords
+      ? rideshareCoords[Math.floor(rideshareCoords.length / 2)]
+      : startCoord || { lat: 39.9526, lng: -75.1652 }
 
   if (!apiIsLoaded) {
     return (
@@ -204,26 +238,27 @@ export function RouteMap({
             endCoord={endCoord}
             hasSegments={hasSegments}
             isRideshare={isRideshare}
+            rideshareCoords={rideshareCoords}
           />
         </Map>
       </MapErrorBoundary>
 
-      {(coords || isRideshare) && (
-        <div className="absolute bottom-3 left-3 flex flex-col gap-1 bg-white/92 backdrop-blur-sm rounded-lg px-2.5 py-2 shadow-sm border border-neutral-200/60 text-[10px]">
+      {(coords || isRideshare || rideshareCoords) && (
+        <div className="absolute bottom-3 left-3 flex flex-col gap-1 bg-white/92 backdrop-blur-sm rounded-lg px-2.5 py-2 shadow-sm border border-neutral-200/60 text-[11px]">
           {isRideshare ? (
             <div className="flex items-center gap-1.5">
-              <span className="w-3.5 h-0.5 bg-neutral-800 rounded-full opacity-40" style={{ backgroundImage: 'repeating-linear-gradient(90deg, #333 0 4px, transparent 4px 8px)' }} />
-              <span className="text-neutral-500 font-medium">Rideshare route</span>
+              <span className="w-4 h-1 bg-neutral-800 rounded-full" />
+              <span className="text-neutral-600 font-medium">Driving route</span>
             </div>
           ) : (
             <>
               <div className="flex items-center gap-1.5">
-                <span className="w-3.5 h-1 bg-green-600 rounded-full" />
+                <span className="w-4 h-1 bg-green-600 rounded-full" />
                 <span className="text-neutral-600 font-medium">Walking</span>
               </div>
               {isTransit && (
                 <div className="flex items-center gap-1.5">
-                  <span className="w-3.5 h-1 bg-neutral-800 rounded-full" />
+                  <span className="w-4 h-1 bg-neutral-800 rounded-full" />
                   <span className="text-neutral-600 font-medium">On transit</span>
                 </div>
               )}

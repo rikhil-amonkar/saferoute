@@ -145,7 +145,12 @@ async function getTransitRoute(origin, destination) {
             if (step.travelMode === "WALK") {
                 walkingCoords.push(...stepCoords);
                 if (stepCoords.length >= 2) {
-                    routeSegments.push({ mode: 'walking', coordinates: stepCoords });
+                    routeSegments.push({
+                        mode: 'walking',
+                        coordinates: stepCoords,
+                        distance_meters: step.distanceMeters || 0,
+                        duration_seconds: parseDuration(step.duration) || 0,
+                    });
                 }
             } else if (step.travelMode === "TRANSIT" && step.transitDetails) {
                 const td = step.transitDetails;

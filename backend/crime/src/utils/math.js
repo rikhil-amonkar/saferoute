@@ -1,15 +1,17 @@
 function calculateFinalScore(rawDangerScore, routeDistanceMeters) {
-    if (!routeDistanceMeters || routeDistanceMeters === 0) return 0;
+    if (!routeDistanceMeters || routeDistanceMeters === 0) return 100;
 
-    let normalizedScore = (rawDangerScore / routeDistanceMeters) * 100;
-    normalizedScore = Math.min(normalizedScore, 100);
+    let dangerNormalized = (rawDangerScore / routeDistanceMeters) * 100;
+    dangerNormalized = Math.min(dangerNormalized, 100);
 
-    return Math.round(normalizedScore);
+    // Invert: 100 = safest, 0 = most dangerous
+    return Math.round(100 - dangerNormalized);
 }
 
 function getBadgeColor(score) {
-    if (score < 30) return 'Green';
-    if (score < 70) return 'Yellow';
+    // score is now 0–100 where 100 = safest
+    if (score >= 70) return 'Green';
+    if (score >= 30) return 'Yellow';
     return 'Red';
 }
 
