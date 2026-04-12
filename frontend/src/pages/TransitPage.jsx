@@ -2,17 +2,12 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Footprints, Bus, TrainFront, Train, MapPin, Navigation,
-  Clock, DollarSign, ShieldCheck, Shield, ShieldAlert,
+  Clock, DollarSign,
   ChevronDown, AlertTriangle, Car,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { EmptyState } from '@/components/EmptyState'
-
-const badgeCfg = {
-  Green: { bg: 'bg-emerald-50', text: 'text-emerald-700', icon: ShieldCheck, label: 'Safe' },
-  Yellow: { bg: 'bg-amber-50', text: 'text-amber-700', icon: Shield, label: 'Moderate' },
-  Red: { bg: 'bg-red-50', text: 'text-red-700', icon: ShieldAlert, label: 'Caution' },
-}
+import { TIER_BADGE_CONFIG, TIER_FALLBACK_KEY, resolveSafetyBadgeKey, scoreColor } from '@/lib/safetyTier'
 
 function modeIcon(vehicleType) {
   if (vehicleType === 'SUBWAY' || vehicleType === 'HEAVY_RAIL') return TrainFront
@@ -37,7 +32,9 @@ export default function TransitPage({ transit, safety, fares }) {
   const mode = route?.travel_mode || 'walking'
   const isTransit = mode === 'transit'
   const segments = route?.transit_segments || []
-  const badge = badgeCfg[route?.badge] || badgeCfg.Green
+  const tierKey = resolveSafetyBadgeKey(route?.badge, route?.score)
+  const badge = TIER_BADGE_CONFIG[tierKey] || TIER_BADGE_CONFIG[TIER_FALLBACK_KEY]
+  const scoreBubble = scoreColor(route?.score ?? safety?.score)
   const BadgeIcon = badge.icon
   const septaFare = fares?.septa_fares?.base_fare_usd
   const incidents = route?.incident_summary?.total_incidents ?? safety?.incident_summary?.total_incidents ?? 0
@@ -64,7 +61,7 @@ export default function TransitPage({ transit, safety, fares }) {
         </div>
 
         <div className="flex items-center gap-3 mb-4">
-          <div className={cn('flex items-center justify-center w-10 h-10 rounded-xl text-base font-bold', badge.bg, badge.text)}>
+          <div className={cn('flex items-center justify-center w-10 h-10 rounded-xl text-base font-bold', scoreBubble.bg, scoreBubble.text)}>
             {route?.score ?? safety?.score}
           </div>
           <div className={cn('inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold ring-1', badge.bg, badge.text, badge.bg.replace('bg-', 'ring-').replace('/50', '-200'))}>

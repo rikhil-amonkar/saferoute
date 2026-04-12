@@ -1,35 +1,9 @@
-import { ShieldCheck, Shield, ShieldAlert } from 'lucide-react'
 import { cn } from '@/lib/utils'
-
-const config = {
-  Green: {
-    bg: 'bg-emerald-50',
-    text: 'text-emerald-700',
-    border: 'border-emerald-200/80',
-    ring: 'ring-emerald-100',
-    icon: ShieldCheck,
-    label: 'Safe',
-  },
-  Yellow: {
-    bg: 'bg-amber-50',
-    text: 'text-amber-700',
-    border: 'border-amber-200/80',
-    ring: 'ring-amber-100',
-    icon: Shield,
-    label: 'Moderate',
-  },
-  Red: {
-    bg: 'bg-red-50',
-    text: 'text-red-700',
-    border: 'border-red-200/80',
-    ring: 'ring-red-100',
-    icon: ShieldAlert,
-    label: 'Caution',
-  },
-}
+import { TIER_BADGE_CONFIG, TIER_FALLBACK_KEY, resolveSafetyBadgeKey } from '@/lib/safetyTier'
 
 export function SafetyBadge({ badge, score, size = 'default' }) {
-  const c = config[badge] || config.Green
+  const tierKey = resolveSafetyBadgeKey(badge, score)
+  const c = TIER_BADGE_CONFIG[tierKey] || TIER_BADGE_CONFIG[TIER_FALLBACK_KEY]
   const Icon = c.icon
 
   return (

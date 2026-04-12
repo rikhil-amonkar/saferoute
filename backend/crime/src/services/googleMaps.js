@@ -76,92 +76,41 @@ async function geocodeAddress(address) {
     return { lat: loc.lat, lng: loc.lng };
 }
 
+const TRANSIT_FIELD_MASK = [
+    "routes.duration",
+    "routes.distanceMeters",
+    "routes.polyline",
+    "routes.legs.polyline",
+    "routes.legs.steps.polyline",
+    "routes.legs.steps.travelMode",
+    "routes.legs.steps.transitDetails",
+    "routes.legs.steps.transitDetails.stopDetails",
+    "routes.legs.steps.transitDetails.stopDetails.departureStop",
+    "routes.legs.steps.transitDetails.stopDetails.arrivalStop",
+    "routes.legs.duration",
+    "routes.legs.distanceMeters",
+    "routes.legs.steps.distanceMeters",
+].join(",");
+
+/** Google Routes API v2 stop location (shape varies slightly by SDK). */
+function pullStopLatLng(stop) {
+    if (!stop) return null;
+    const loc = stop.location || stop.Location;
+    const ll = loc?.latLng || loc?.LatLng;
+    if (!ll) return null;
+    const lat = ll.latitude ?? ll.lat;
+    const lng = ll.longitude ?? ll.lng;
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+    return { lat, lng };
+}
+
 /**
- * Fetch transit route using Google Routes API v2 (computeRoutes).
- * Returns the full polyline, walking-only polyline, and transit segment details.
+ * Parse one Routes API v2 transit route into the shape used by scoreOneRoute.
+ * @returns {object|null}
  */
-/**
- * @param {{ originLatLng?: { lat: number, lng: number }, destLatLng?: { lat: number, lng: number } }} [options]
- */
-async function getTransitRoute(origin, destination, options = {}) {
-    const apiKey = process.env.GOOGLE_MAPS_API_KEY;
-    if (!apiKey) return null;
+function buildTransitRouteDataFromRoutesApiRoute(route) {
+    if (!route) return null;
 
-    let originCoords = options.originLatLng;
-    let destCoords = options.destLatLng;
-    if (!originCoords) {
-        originCoords = await geocodeAddress(origin);
-    }
-    if (!destCoords) {
-        destCoords = await geocodeAddress(destination);
-    }
-    if (!originCoords || !destCoords) {
-        console.warn('[googleMaps] Could not geocode for transit route');
-        return null;
-    }
-
-    const body = {
-        origin: {
-            location: {
-                latLng: { latitude: originCoords.lat, longitude: originCoords.lng }
-            }
-        },
-        destination: {
-            location: {
-                latLng: { latitude: destCoords.lat, longitude: destCoords.lng }
-            }
-        },
-        travelMode: "TRANSIT",
-        departureTime: new Date().toISOString(),
-        computeAlternativeRoutes: false,
-        transitPreferences: {
-            routingPreference: "FEWER_TRANSFERS",
-        },
-    };
-
-    const fieldMask = [
-        "routes.duration",
-        "routes.distanceMeters",
-        "routes.polyline",
-        "routes.legs.polyline",
-        "routes.legs.steps.polyline",
-        "routes.legs.steps.travelMode",
-        "routes.legs.steps.transitDetails",
-        "routes.legs.duration",
-        "routes.legs.distanceMeters",
-        "routes.legs.steps.distanceMeters",
-    ].join(",");
-
-    let data;
-    try {
-        const res = await fetch("https://routes.googleapis.com/directions/v2:computeRoutes", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-Goog-Api-Key": apiKey,
-                "X-Goog-FieldMask": fieldMask,
-            },
-            body: JSON.stringify(body),
-        });
-
-        if (!res.ok) {
-            const errText = await res.text();
-            console.warn(`[googleMaps] Routes API v2 transit error HTTP ${res.status}:`, errText.slice(0, 300));
-            return null;
-        }
-        data = await res.json();
-    } catch (err) {
-        console.warn('[googleMaps] Routes API v2 transit fetch failed:', err.message);
-        return null;
-    }
-
-    const routes = data.routes;
-    if (!routes || !routes.length) {
-        console.warn('[googleMaps] Routes API v2 returned no transit routes');
-        return null;
-    }
-
-    const route = routes[0];
     const durationSec = parseDuration(route.duration);
     const distanceM = route.distanceMeters || 0;
 
@@ -169,6 +118,14 @@ async function getTransitRoute(origin, destination, options = {}) {
     const walkingCoords = [];
     const transitSegments = [];
     const routeSegments = [];
+    const stopPointDedup = new Map();
+
+    function addTransitStopPt(lat, lng) {
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+        const key = `${lat.toFixed(5)},${lng.toFixed(5)}`;
+        if (stopPointDedup.has(key)) return;
+        stopPointDedup.set(key, { lat, lng });
+    }
 
     for (const leg of (route.legs || [])) {
         for (const step of (leg.steps || [])) {
@@ -189,6 +146,12 @@ async function getTransitRoute(origin, destination, options = {}) {
                 const td = step.transitDetails;
                 const line = td.transitLine || {};
                 const vehicle = line.vehicle || {};
+                const depStop = td.stopDetails?.departureStop || td.stopDetails?.DepartureStop;
+                const arrStop = td.stopDetails?.arrivalStop || td.stopDetails?.ArrivalStop;
+                const depLL = pullStopLatLng(depStop);
+                const arrLL = pullStopLatLng(arrStop);
+                if (depLL) addTransitStopPt(depLL.lat, depLL.lng);
+                if (arrLL) addTransitStopPt(arrLL.lat, arrLL.lng);
 
                 const segInfo = {
                     vehicle_type: vehicle.type || 'TRANSIT',
@@ -196,8 +159,8 @@ async function getTransitRoute(origin, destination, options = {}) {
                     line_name: line.nameShort || line.name || '',
                     line_color: line.color || null,
                     num_stops: td.stopCount || 0,
-                    departure_stop: td.stopDetails?.departureStop?.name || '',
-                    arrival_stop: td.stopDetails?.arrivalStop?.name || '',
+                    departure_stop: depStop?.name || depStop?.Name || '',
+                    arrival_stop: arrStop?.name || arrStop?.Name || '',
                     departure_time: td.stopDetails?.departureTime || null,
                     arrival_time: td.stopDetails?.arrivalTime || null,
                     duration_seconds: parseDuration(step.duration) || 0,
@@ -219,7 +182,6 @@ async function getTransitRoute(origin, destination, options = {}) {
     }
 
     if (transitSegments.length === 0) {
-        console.log('[googleMaps] Routes API transit route has no transit segments, skipping');
         return null;
     }
 
@@ -228,24 +190,141 @@ async function getTransitRoute(origin, destination, options = {}) {
         return null;
     }
 
-    const walkGeoJSON = walkingCoords.length > 1
-        ? { type: "LineString", coordinates: walkingCoords }
-        : { type: "LineString", coordinates: [[0, 0]] };
+    const walkGeoJSON =
+        walkingCoords.length > 1
+            ? { type: "LineString", coordinates: walkingCoords }
+            : null;
 
     const walkDistM = walkingCoords.length > 1 ? estimateGeoJSONLength(walkingCoords) : 0;
 
-    console.log(`[googleMaps] Routes API transit: ${fullCoords.length} pts, ${transitSegments.length} transit segs, ${walkingCoords.length} walking pts`);
+    const transit_stop_locations = Array.from(stopPointDedup.values());
 
     return {
         distanceMeters: distanceM,
         timeSeconds: durationSec,
         walkingDistanceMeters: walkDistM,
         geoJSONLineString: { type: "LineString", coordinates: fullCoords },
-        walkingGeoJSONLineString: walkGeoJSON,
+        // Omit placeholder coords — null forces crime scoring to use full itinerary (see safety.js pickScoringGeometry)
+        walkingGeoJSONLineString: walkGeoJSON || undefined,
         travel_mode: 'transit',
         transit_segments: transitSegments,
         route_segments: routeSegments,
+        /** For station-area crime buffers (see safety.js combinedRouteScoreQuery $2). */
+        transit_stop_locations,
     };
+}
+
+function transitRouteFingerprint(routeData) {
+    const segs = routeData.transit_segments || [];
+    return segs.map(s => `${s.vehicle_type}|${String(s.line_name)}|${s.num_stops}`).join('>');
+}
+
+/**
+ * @param {{ lat: number, lng: number }} originCoords
+ * @param {{ lat: number, lng: number }} destCoords
+ * @param {string} routingPreference FEWER_TRANSFERS | LESS_WALKING
+ */
+async function fetchTransitRoutesBatch(originCoords, destCoords, apiKey, routingPreference, computeAlternativeRoutes) {
+    const body = {
+        origin: {
+            location: {
+                latLng: { latitude: originCoords.lat, longitude: originCoords.lng }
+            }
+        },
+        destination: {
+            location: {
+                latLng: { latitude: destCoords.lat, longitude: destCoords.lng }
+            }
+        },
+        travelMode: "TRANSIT",
+        departureTime: new Date().toISOString(),
+        computeAlternativeRoutes,
+        transitPreferences: {
+            routingPreference,
+        },
+    };
+
+    try {
+        const res = await fetch("https://routes.googleapis.com/directions/v2:computeRoutes", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-Goog-Api-Key": apiKey,
+                "X-Goog-FieldMask": TRANSIT_FIELD_MASK,
+            },
+            body: JSON.stringify(body),
+        });
+
+        if (!res.ok) {
+            const errText = await res.text();
+            console.warn(`[googleMaps] Routes API v2 transit error HTTP ${res.status}:`, errText.slice(0, 300));
+            return [];
+        }
+        const data = await res.json();
+        return data.routes || [];
+    } catch (err) {
+        console.warn('[googleMaps] Routes API v2 transit fetch failed:', err.message);
+        return [];
+    }
+}
+
+/**
+ * Multiple SEPTA-relevant transit itineraries (Google GTFS includes bus, rail, subway, trolley).
+ * Combines two routing preferences + alternative routes, deduped.
+ * @param {{ originLatLng?: { lat: number, lng: number }, destLatLng?: { lat: number, lng: number } }} [options]
+ */
+async function getTransitRoutes(origin, destination, options = {}) {
+    const apiKey = process.env.GOOGLE_MAPS_API_KEY;
+    if (!apiKey) return [];
+
+    let originCoords = options.originLatLng;
+    let destCoords = options.destLatLng;
+    if (!originCoords) {
+        originCoords = await geocodeAddress(origin);
+    }
+    if (!destCoords) {
+        destCoords = await geocodeAddress(destination);
+    }
+    if (!originCoords || !destCoords) {
+        console.warn('[googleMaps] Could not geocode for transit routes');
+        return [];
+    }
+
+    const batches = [
+        ["FEWER_TRANSFERS", true],
+        ["LESS_WALKING", true],
+    ];
+
+    const out = [];
+    const seen = new Set();
+
+    for (const [pref, alt] of batches) {
+        const routes = await fetchTransitRoutesBatch(originCoords, destCoords, apiKey, pref, alt);
+        for (const route of routes) {
+            const built = buildTransitRouteDataFromRoutesApiRoute(route);
+            if (!built) continue;
+            const fp = transitRouteFingerprint(built);
+            if (seen.has(fp)) continue;
+            seen.add(fp);
+            out.push(built);
+        }
+    }
+
+    if (out.length > 0) {
+        const sample = out[0];
+        console.log(`[googleMaps] Transit routes: ${out.length} unique (e.g. ${sample.transit_segments?.length || 0} transit legs)`);
+    }
+
+    return out;
+}
+
+/**
+ * Single best transit route (backward compatible).
+ * @param {{ originLatLng?: { lat: number, lng: number }, destLatLng?: { lat: number, lng: number } }} [options]
+ */
+async function getTransitRoute(origin, destination, options = {}) {
+    const all = await getTransitRoutes(origin, destination, options);
+    return all[0] || null;
 }
 
 function decodePolylineFromStep(step) {
@@ -288,4 +367,4 @@ function estimateGeoJSONLength(coords) {
     return Math.round(total);
 }
 
-module.exports = { getRouteData, getTransitRoute };
+module.exports = { getRouteData, getTransitRoute, getTransitRoutes };

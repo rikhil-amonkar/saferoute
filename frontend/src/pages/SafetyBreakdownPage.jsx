@@ -13,15 +13,10 @@ import {
   Navigation,
 } from 'lucide-react'
 import { buildRoutes } from '@/pages/RoutesPage'
+import { getTierLabel, resolveSafetyBadgeKey } from '@/lib/safetyTier'
 
 const BUFFER_RADIUS_M = 50
 const HISTORY_WINDOW_DAYS = 90
-
-const BADGE_LABEL = {
-  Green: 'Safe',
-  Yellow: 'Moderate',
-  Red: 'Caution',
-}
 
 const SLICE_COLORS = [
   '#10b981',
@@ -192,7 +187,7 @@ const METHODOLOGY = [
   {
     icon: Shield,
     title: 'Badge bands',
-    body: 'Green (70+), Yellow (30–69), Red (under 30) translate the 0–100 index into a quick visual cue—same thresholds as your route cards.',
+    body: 'Scores map to six steps (S1–S6): 0–50 is the most red (S1); above 50, each 10-point band gets its own color (51–60 … 91–100)—same as your route cards.',
   },
 ]
 
@@ -206,8 +201,11 @@ export default function SafetyBreakdownPage({ data, selectedRouteId }) {
   const locations = data?.locations
   const query = data?.query
 
-  const isCorridor = selected && !selected.isRideshare
   const isRideshare = selected?.isRideshare
+  /** Rideshare rows from combined backend include `incidentSummary` when crime `/score-rideshare` ran. */
+  const rideshareCrimeScored = Boolean(isRideshare && selected?.incidentSummary)
+  const isCorridor = selected && !selected.isRideshare
+  const showCorridorCopy = isCorridor || rideshareCrimeScored
 
   const score = selected?.score
   const base = selected?.baseSafetyScore
@@ -271,10 +269,16 @@ export default function SafetyBreakdownPage({ data, selectedRouteId }) {
                 ({selected.isTransit ? 'SEPTA-style transit path scored on walking + transit legs' : 'walking path scored on foot'})
               </span>
             )}
-            {isRideshare && (
+            {isRideshare && !rideshareCrimeScored && (
               <span className="text-neutral-600">
                 {' '}
-                — score uses time-of-day only; we do not run the crime corridor along the driving polyline for rides.
+                — fallback score uses time-of-day only (crime service unavailable for pickup/drop-off scoring).
+              </span>
+            )}
+            {rideshareCrimeScored && (
+              <span className="text-neutral-600">
+                {' '}
+                — tight pickup & drop-off buffers only (~30m; not the path between).
               </span>
             )}
           </p>
@@ -288,20 +292,28 @@ export default function SafetyBreakdownPage({ data, selectedRouteId }) {
           subtitle={
             empty
               ? 'Analyze a route first'
-              : isRideshare
+              : isRideshare && !rideshareCrimeScored
                 ? 'Time-of-day index'
                 : 'Corridor safety index'
           }
         />
         <div className="space-y-3 text-sm text-neutral-700">
           <h3 className="font-semibold text-neutral-900">
-            {isRideshare ? 'Rideshare safety index (contextual)' : 'Corridor-based safety score'}
+            {isRideshare && !rideshareCrimeScored
+              ? 'Rideshare safety index (contextual)'
+              : 'Corridor-based safety score'}
           </h3>
-          {isRideshare && selected && (
+          {isRideshare && selected && !rideshareCrimeScored && (
             <p className="text-xs leading-relaxed text-neutral-600">
-              This number blends a neutral baseline with your current time-of-day (Eastern). It does{' '}
-              <span className="font-medium">not</span> re-scan crime incidents along the car route—compare walking or
-              transit cards on Routes for corridor-based scores and incident mix.
+              This number blends a neutral baseline with your current time-of-day (Eastern). When the crime service is
+              available, this page will show incident mix and stats for pickup and drop-off areas only.
+            </p>
+          )}
+          {rideshareCrimeScored && selected && (
+            <p className="text-xs leading-relaxed text-neutral-600">
+              Weighted incidents are counted only within ~30m of pickup and drop-off (tighter than transit station
+              buffers). Crimes along the ride path are not included. Raw exposure is scaled by a fixed reference length
+              for those two points, then adjusted lightly for time of day (Eastern).
             </p>
           )}
           {isCorridor && selected && (
@@ -323,18 +335,22 @@ export default function SafetyBreakdownPage({ data, selectedRouteId }) {
                 <dd className="text-lg font-bold tabular-nums text-neutral-900">
                   {base != null ? Math.round(base) : '—'}
                 </dd>
-                <dd className="mt-0.5 text-[11px] text-neutral-500">Crime-normalized from corridor exposure only.</dd>
+                <dd className="mt-0.5 text-[11px] text-neutral-500">
+                  {rideshareCrimeScored ? 'Crime-normalized before the time-of-day step.' : 'Crime-normalized from corridor exposure only.'}
+                </dd>
               </div>
               <div className="rounded-lg bg-white/90 px-3 py-2 ring-1 ring-neutral-200/80">
                 <dt className="text-neutral-500">Badge</dt>
                 <dd className="font-semibold text-neutral-900">
-                  {selected.badge ? `${selected.badge} — ${BADGE_LABEL[selected.badge] ?? selected.badge}` : '—'}
+                  {selected.badge
+                    ? `${resolveSafetyBadgeKey(selected.badge, selected.score)} — ${getTierLabel(resolveSafetyBadgeKey(selected.badge, selected.score))}`
+                    : '—'}
                 </dd>
               </div>
               <div className="rounded-lg bg-white/90 px-3 py-2 ring-1 ring-neutral-200/80">
                 <dt className="text-neutral-500">On-map stats (this option)</dt>
                 <dd className="text-neutral-900">
-                  {isCorridor ? (
+                  {showCorridorCopy ? (
                     <>
                       <span className="font-medium">{selected.zones}</span> danger zone
                       {selected.zones === 1 ? '' : 's'}
@@ -376,7 +392,7 @@ export default function SafetyBreakdownPage({ data, selectedRouteId }) {
               mirror that choice.
             </p>
           )}
-          {isCorridor && incidentSummary?.raw_danger_score != null && (
+          {showCorridorCopy && incidentSummary?.raw_danger_score != null && (
             <p className="text-xs text-neutral-600">
               <span className="font-medium text-neutral-800">Raw weighted exposure</span> (before inversion to 0–100):{' '}
               <span className="font-mono tabular-nums text-neutral-900">
@@ -388,7 +404,7 @@ export default function SafetyBreakdownPage({ data, selectedRouteId }) {
         </div>
       </div>
 
-      {byType?.length > 0 && isCorridor && available && (
+      {byType?.length > 0 && showCorridorCopy && available && (
         <IncidentMixPie byType={byType} routeLabel={selected.label} />
       )}
 

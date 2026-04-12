@@ -1,39 +1,11 @@
 import { motion } from 'framer-motion'
-import { ShieldCheck, Shield, ShieldAlert, Footprints, Clock, AlertTriangle, MapPin, Route, Bus, TrainFront } from 'lucide-react'
+import { Footprints, Clock, AlertTriangle, MapPin, Route, Bus, TrainFront } from 'lucide-react'
 import { cn } from '@/lib/utils'
-
-const badgeConfig = {
-  Green: {
-    bg: 'bg-emerald-50',
-    text: 'text-emerald-700',
-    ring: 'ring-emerald-200',
-    trackColor: 'text-emerald-100',
-    strokeColor: 'text-emerald-500',
-    icon: ShieldCheck,
-    label: 'Safe',
-  },
-  Yellow: {
-    bg: 'bg-amber-50',
-    text: 'text-amber-700',
-    ring: 'ring-amber-200',
-    trackColor: 'text-amber-100',
-    strokeColor: 'text-amber-500',
-    icon: Shield,
-    label: 'Moderate',
-  },
-  Red: {
-    bg: 'bg-red-50',
-    text: 'text-red-700',
-    ring: 'ring-red-200',
-    trackColor: 'text-red-100',
-    strokeColor: 'text-red-500',
-    icon: ShieldAlert,
-    label: 'Caution',
-  },
-}
+import { TIER_BADGE_CONFIG, TIER_FALLBACK_KEY, resolveSafetyBadgeKey } from '@/lib/safetyTier'
 
 function ScoreRing({ score, badge, size = 'lg' }) {
-  const cfg = badgeConfig[badge] || badgeConfig.Green
+  const tierKey = resolveSafetyBadgeKey(badge, score)
+  const cfg = TIER_BADGE_CONFIG[tierKey] || TIER_BADGE_CONFIG[TIER_FALLBACK_KEY]
   const isSmall = size === 'sm'
   const radius = isSmall ? 40 : 54
   const circumference = 2 * Math.PI * radius
@@ -93,7 +65,8 @@ function ModeTag({ mode, transitLabel, className = '' }) {
 export function SafetyOverview({ safety }) {
   if (!safety?.available) return null
 
-  const cfg = badgeConfig[safety.badge] || badgeConfig.Green
+  const tierKey = resolveSafetyBadgeKey(safety.badge, safety.score)
+  const cfg = TIER_BADGE_CONFIG[tierKey] || TIER_BADGE_CONFIG[TIER_FALLBACK_KEY]
   const Icon = cfg.icon
   const summary = safety.incident_summary || {}
   const route = safety.walking_route || {}
@@ -160,7 +133,8 @@ export function SafetyOverview({ safety }) {
                 className="mb-3"
               />
               {(() => {
-                const sCfg = badgeConfig[safest.badge] || badgeConfig.Green
+                const sTier = resolveSafetyBadgeKey(safest.badge, safest.score)
+                const sCfg = TIER_BADGE_CONFIG[sTier] || TIER_BADGE_CONFIG[TIER_FALLBACK_KEY]
                 const SIcon = sCfg.icon
                 return (
                   <div className="flex items-center gap-3">

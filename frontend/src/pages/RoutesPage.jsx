@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 import { motion } from 'framer-motion'
 import {
-  ShieldCheck, Shield, ShieldAlert,
   Footprints, Bus, TrainFront, Train, Car,
   Clock, DollarSign, ArrowRight, MapPin,
   AlertTriangle, Navigation, Sun, Moon,
@@ -9,31 +8,18 @@ import {
 import { RouteMap } from '@/components/RouteMap'
 import { cn } from '@/lib/utils'
 import { rideshareTimeAdjustment } from '@/lib/timeOfDay'
-
-const badgeCfg = {
-  Green: { bg: 'bg-emerald-50', text: 'text-emerald-700', ring: 'ring-emerald-200', icon: ShieldCheck, label: 'Safe' },
-  Yellow: { bg: 'bg-amber-50', text: 'text-amber-700', ring: 'ring-amber-200', icon: Shield, label: 'Moderate' },
-  Red: { bg: 'bg-red-50', text: 'text-red-700', ring: 'ring-red-200', icon: ShieldAlert, label: 'Caution' },
-}
-
-function scoreColor(score) {
-  if (score >= 70) return { bg: 'bg-emerald-50', text: 'text-emerald-700' }
-  if (score >= 50) return { bg: 'bg-lime-50', text: 'text-lime-700' }
-  if (score >= 30) return { bg: 'bg-amber-50', text: 'text-amber-700' }
-  if (score >= 15) return { bg: 'bg-orange-50', text: 'text-orange-700' }
-  return { bg: 'bg-red-50', text: 'text-red-700' }
-}
+import {
+  TIER_BADGE_CONFIG,
+  TIER_FALLBACK_KEY,
+  resolveSafetyBadgeKey,
+  scoreColor,
+  badgeKeyFromScore,
+} from '@/lib/safetyTier'
 
 function distanceIcon(route) {
   if (route.isRideshare) return Car
   if (route.isTransit) return transitIcon(route.transitSegments)
   return Footprints
-}
-
-function badgeFromScore(s) {
-  if (s >= 70) return 'Green'
-  if (s >= 30) return 'Yellow'
-  return 'Red'
 }
 
 function transitIcon(segments) {
@@ -103,16 +89,69 @@ function joinDetail(parts) {
   return parts.filter(Boolean).join(' · ')
 }
 
+/** Short mode chain for sidebar (SEPTA bus / rail / subway / trolley). */
+function transitModeSummary(segments) {
+  if (!segments?.length) return null
+  const labels = segments.map((s) => {
+    const vt = s?.vehicle_type || ''
+    if (vt === 'BUS') return 'Bus'
+    if (vt === 'SUBWAY' || vt === 'HEAVY_RAIL') return 'Subway'
+    if (vt === 'COMMUTER_TRAIN' || vt === 'RAIL') return 'Train'
+    if (vt === 'TRAM') return 'Trolley'
+    return 'Transit'
+  })
+  return [...new Set(labels)].join(' → ')
+}
+
+const TRANSIT_SIDEBAR_MAX = 5
+const UBER_SIDEBAR_MAX = 3
+const UBER_TIER_ORDER = { uberBlack: 0, uberXL: 1, uberX: 2 }
+
 function getWalkingSegments(routeSegs) {
   if (!routeSegs || routeSegs.length === 0) return []
   return routeSegs.filter(s => s.mode === 'walking')
 }
 
-export function buildRoutes(data) {
-  if (!data?.safety?.available) return []
+function mapSidebarAlternativeToRoute(alt, segmentRank, septaFare) {
+  const isTransit = alt.travel_mode === 'transit'
+  const Icon = isTransit ? transitIcon(alt.transit_segments) : Footprints
+  const modeSummary = transitModeSummary(alt.transit_segments)
+  const label = isTransit ? (alt.transit_label || 'SEPTA transit') : 'Walking'
+  const sublabel = isTransit
+    ? (modeSummary || alt.transit_label || 'Transit')
+    : 'On foot'
+  const wr = alt.walking_route || {}
 
-  const safety = data.safety
-  const fares = data.fares
+  return {
+    id: alt.id,
+    segment: 'transit',
+    segmentRank,
+    label,
+    sublabel,
+    mode: isTransit ? 'transit' : 'walking',
+    icon: Icon,
+    score: alt.score ?? 0,
+    badge: alt.badge ?? badgeKeyFromScore(alt.score ?? 0),
+    time: alt.walking_time_estimate,
+    distance: alt.walking_distance,
+    fare: isTransit ? (septaFare ? `$${septaFare.toFixed(2)}` : '$2.50') : 'Free',
+    transitSegments: alt.transit_segments || [],
+    polylineCoordinates: wr.polyline_coordinates,
+    routeSegments: wr.route_segments,
+    dangerZones: alt.danger_zones || [],
+    isTransit,
+    isRideshare: false,
+    ridesharePolyline: null,
+    incidents: alt.incident_summary?.total_incidents ?? 0,
+    zones: alt.danger_zones?.length ?? 0,
+    timeOfDay: alt.time_of_day,
+    baseSafetyScore: alt.base_safety_score,
+    incidentSummary: alt.incident_summary,
+  }
+}
+
+/** When the crime API does not return sidebar_alternatives (older server). */
+function legacyTransitWalkingRoutes(safety, septaFare) {
   const sameRoute = safety.same_route ?? true
   const routes = []
 
@@ -130,7 +169,7 @@ export function buildRoutes(data) {
     badge: safest.badge ?? safety.badge,
     time: safest.walking_time_estimate || safety.walking_time_estimate,
     distance: safest.walking_distance || safety.walking_distance,
-    fare: safestIsTransit ? '$2.50' : 'Free',
+    fare: safestIsTransit ? (septaFare ? `$${septaFare.toFixed(2)}` : '$2.50') : 'Free',
     transitSegments: safest.transit_segments || [],
     polylineCoordinates: safest.walking_route?.polyline_coordinates || safety.walking_route?.polyline_coordinates,
     routeSegments: safest.walking_route?.route_segments || safety.walking_route?.route_segments,
@@ -158,7 +197,7 @@ export function buildRoutes(data) {
       badge: safety.badge,
       time: safety.walking_time_estimate,
       distance: safety.walking_distance,
-      fare: fastIsTransit ? '$2.50' : 'Free',
+      fare: fastIsTransit ? (septaFare ? `$${septaFare.toFixed(2)}` : '$2.50') : 'Free',
       transitSegments: safety.transit_segments || [],
       polylineCoordinates: safety.walking_route?.polyline_coordinates,
       routeSegments: safety.walking_route?.route_segments,
@@ -174,59 +213,122 @@ export function buildRoutes(data) {
     })
   }
 
-  const rs = fares?.rideshare
-  if (rs?.estimates) {
-    const drivePoly = rs.drive_polyline || []
-    const driveDistM = rs.drive_distance_m
-    const driveDurS = rs.drive_duration_s
-    const driveTime = driveDurS ? formatDuration(driveDurS) : `~${Math.round(rs.estimated_drive_minutes || 0)} min`
-    const driveDist = driveDistM ? formatDistance(driveDistM) : `${(rs.road_miles || 0).toFixed(1)} mi`
-    const surgeNote = rs.surge_multiplier > 1 ? ` (${rs.surge_reason})` : ''
-
-    for (const [key, est] of Object.entries(rs.estimates)) {
-      const labels = { uberX: 'UberX', uberXL: 'UberXL', uberBlack: 'Uber Black' }
-      const rt = rideshareTimeAdjustment()
-      const uberScore = Math.max(0, Math.min(100, 75 + rt.adjustment))
-      routes.push({
-        id: key,
-        label: labels[key] || key,
-        sublabel: `Direct ride${surgeNote}`,
-        mode: 'rideshare',
-        icon: Car,
-        score: uberScore,
-        badge: badgeFromScore(uberScore),
-        time: driveTime,
-        distance: driveDist,
-        fare: est.fare_display,
-        transitSegments: [],
-        polylineCoordinates: null,
-        routeSegments: null,
-        dangerZones: [],
-        isTransit: false,
-        isRideshare: true,
-        ridesharePolyline: drivePoly.length > 0 ? drivePoly : null,
-        incidents: 0,
-        zones: 0,
-        timeOfDay: {
-          period: rt.period,
-          label: rt.label,
-          adjustment: rt.adjustment,
-          applies_to: 'rideshare',
-        },
-        baseSafetyScore: 75,
-        incidentSummary: null,
-      })
-    }
-  }
-
   routes.sort((a, b) => b.score - a.score)
-  return routes.map((r, i) => ({ ...r, rank: i + 1 }))
+  return routes.slice(0, TRANSIT_SIDEBAR_MAX).map((r, i) => ({
+    ...r,
+    id: `tw-${i}`,
+    segment: 'transit',
+    segmentRank: i + 1,
+  }))
+}
+
+function buildTransitWalkingSidebar(safety, septaFare) {
+  const alts = safety.sidebar_alternatives
+  if (alts?.length) {
+    return alts
+      .slice(0, TRANSIT_SIDEBAR_MAX)
+      .map((alt, i) => mapSidebarAlternativeToRoute(alt, i + 1, septaFare))
+  }
+  return legacyTransitWalkingRoutes(safety, septaFare)
+}
+
+function buildUberSidebar(fares) {
+  const rs = fares?.rideshare
+  if (!rs?.estimates) return []
+
+  const drivePoly = rs.drive_polyline || []
+  const driveDistM = rs.drive_distance_m
+  const driveDurS = rs.drive_duration_s
+  const driveTime = driveDurS ? formatDuration(driveDurS) : `~${Math.round(rs.estimated_drive_minutes || 0)} min`
+  const driveDist = driveDistM ? formatDistance(driveDistM) : `${(rs.road_miles || 0).toFixed(1)} mi`
+  const surgeNote = rs.surge_multiplier > 1 ? ` (${rs.surge_reason})` : ''
+
+  const safety = rs.safety
+  const hasCrimeScore =
+    safety?.score != null && Number.isFinite(Number(safety.score))
+  const rtFallback = rideshareTimeAdjustment()
+
+  const items = Object.entries(rs.estimates).map(([key, est]) => {
+    const labels = { uberX: 'UberX', uberXL: 'UberXL', uberBlack: 'Uber Black' }
+    const uberScore = hasCrimeScore
+      ? Math.max(0, Math.min(100, Math.round(Number(safety.score))))
+      : Math.max(0, Math.min(100, 75 + rtFallback.adjustment))
+    const tod = hasCrimeScore && safety.time_of_day
+      ? {
+          period: safety.time_of_day.period,
+          label: safety.time_of_day.label,
+          adjustment: safety.time_of_day.adjustment,
+          applies_to: safety.time_of_day.applies_to || 'rideshare',
+        }
+      : {
+          period: rtFallback.period,
+          label: rtFallback.label,
+          adjustment: rtFallback.adjustment,
+          applies_to: 'rideshare',
+        }
+    const dz = safety?.danger_zones
+    const incN = safety?.incident_summary?.total_incidents
+    const zonesN = Array.isArray(dz) ? dz.length : 0
+    return {
+      id: key,
+      segment: 'uber',
+      label: labels[key] || key,
+      sublabel: `Direct ride${surgeNote}`,
+      mode: 'rideshare',
+      icon: Car,
+      score: uberScore,
+      badge: hasCrimeScore
+        ? (safety.badge ?? badgeKeyFromScore(uberScore))
+        : badgeKeyFromScore(uberScore),
+      time: driveTime,
+      distance: driveDist,
+      fare: est.fare_display,
+      transitSegments: [],
+      polylineCoordinates: null,
+      routeSegments: null,
+      dangerZones: dz || [],
+      isTransit: false,
+      isRideshare: true,
+      ridesharePolyline: drivePoly.length > 0 ? drivePoly : null,
+      incidents: typeof incN === 'number' ? incN : 0,
+      zones: zonesN,
+      timeOfDay: tod,
+      baseSafetyScore: hasCrimeScore ? (safety.base_safety_score ?? uberScore) : 75,
+      incidentSummary: safety?.incident_summary ?? null,
+    }
+  })
+
+  items.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score
+    return (UBER_TIER_ORDER[a.id] ?? 9) - (UBER_TIER_ORDER[b.id] ?? 9)
+  })
+
+  return items.slice(0, UBER_SIDEBAR_MAX).map((r, i) => ({
+    ...r,
+    segmentRank: i + 1,
+  }))
+}
+
+export function buildRoutes(data) {
+  if (!data?.safety?.available) return []
+
+  const safety = data.safety
+  const fares = data.fares
+  const septaFare = fares?.septa_fares?.base_fare_usd
+
+  const transitWalking = buildTransitWalkingSidebar(safety, septaFare)
+  const uber = buildUberSidebar(fares)
+
+  const combined = [...transitWalking, ...uber]
+  return combined.map((r, i) => ({ ...r, rank: i + 1 }))
 }
 
 export default function RoutesPage({ data, selectedRouteId, onSelectRoute }) {
   const routes = useMemo(() => buildRoutes(data), [data])
   const activeId = selectedRouteId ?? routes[0]?.id
   const selected = routes.find(r => r.id === activeId) || routes[0]
+  const uberRoutes = routes.filter(r => r.segment === 'uber')
+  const transitRoutes = routes.filter(r => r.segment !== 'uber')
 
   if (!data || routes.length === 0) return null
 
@@ -234,18 +336,44 @@ export default function RoutesPage({ data, selectedRouteId, onSelectRoute }) {
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
       <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-4">
         {/* Sidebar */}
-        <div className="lg:row-span-2 space-y-2.5 order-2 lg:order-1">
-          <p className="text-sm font-extrabold text-neutral-600 uppercase tracking-wider px-1 mb-2">
-            {routes.length} routes · ranked by safety
-          </p>
-          {routes.map((route) => (
-            <SidebarCard
-              key={route.id}
-              route={route}
-              isActive={route.id === activeId}
-              onClick={() => onSelectRoute(route.id)}
-            />
-          ))}
+        <div className="lg:row-span-2 space-y-4 order-2 lg:order-1">
+          <div className="space-y-2.5">
+            <p className="text-sm font-extrabold text-neutral-600 uppercase tracking-wider px-1">
+              Alternate transit · {transitRoutes.length} options
+            </p>
+            <p className="text-xs text-neutral-500 px-1 -mt-1 mb-1">
+              Walking, bus, trolley, subway &amp; rail (GTFS + SEPTA feeds) · safest first
+            </p>
+            {transitRoutes.map((route) => (
+              <SidebarCard
+                key={route.id}
+                route={route}
+                isActive={route.id === activeId}
+                onClick={() => onSelectRoute(route.id)}
+              />
+            ))}
+          </div>
+
+          {uberRoutes.length > 0 && (
+            <div className="rounded-2xl border border-neutral-200/70 bg-neutral-50/60 p-3 space-y-2.5">
+              <div className="px-0.5">
+                <p className="text-sm font-extrabold text-neutral-800 uppercase tracking-wider">
+                  Uber
+                </p>
+                <p className="text-xs text-neutral-500 mt-0.5">
+                  {uberRoutes.length} options · ranked by safety
+                </p>
+              </div>
+              {uberRoutes.map((route) => (
+                <SidebarCard
+                  key={route.id}
+                  route={route}
+                  isActive={route.id === activeId}
+                  onClick={() => onSelectRoute(route.id)}
+                />
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Map */}
@@ -277,7 +405,6 @@ export default function RoutesPage({ data, selectedRouteId, onSelectRoute }) {
 
 
 function SidebarCard({ route, isActive, onClick }) {
-  const cfg = badgeCfg[route.badge] || badgeCfg.Green
   const Icon = route.icon
 
   return (
@@ -296,7 +423,7 @@ function SidebarCard({ route, isActive, onClick }) {
           'text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5',
           isActive ? 'bg-green-600 text-white' : 'bg-neutral-200 text-neutral-500'
         )}>
-          {route.rank}
+          {route.segmentRank ?? route.rank}
         </span>
 
         <div className="flex-1 min-w-0">
@@ -376,7 +503,8 @@ function TimeOfDayHint({ tod }) {
 function RouteDescription({ route, data }) {
   if (!route) return null
 
-  const cfg = badgeCfg[route.badge] || badgeCfg.Green
+  const tierKey = resolveSafetyBadgeKey(route.badge, route.score)
+  const cfg = TIER_BADGE_CONFIG[tierKey] || TIER_BADGE_CONFIG[TIER_FALLBACK_KEY]
   const BadgeIcon = cfg.icon
   const fares = data.fares
   const septaFare = fares?.septa_fares?.base_fare_usd
@@ -537,7 +665,7 @@ function RouteDescription({ route, data }) {
 
       {route.isRideshare && (
         <p className="text-sm text-neutral-400">
-          No walking exposure — you are in a vehicle the whole trip. Safety score reflects typical rideshare risk, not street crime along the path.
+          No walking exposure — you are in a vehicle the whole trip. Safety uses crime within a small radius (~30m) of pickup and drop-off only, not along the driving route, plus a small late-night adjustment. Displayed scores are floored so unsafe curb areas cannot push the index as low as an on-foot corridor would.
         </p>
       )}
 

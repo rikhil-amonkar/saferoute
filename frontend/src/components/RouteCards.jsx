@@ -1,16 +1,10 @@
 import { motion } from 'framer-motion'
 import {
-  ShieldCheck, Shield, ShieldAlert,
   Footprints, Bus, TrainFront, Train,
   Clock, DollarSign, ArrowRight, Sparkles,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-
-const badgeConfig = {
-  Green: { bg: 'bg-emerald-50', text: 'text-emerald-700', ring: 'ring-emerald-200', icon: ShieldCheck, label: 'Safe' },
-  Yellow: { bg: 'bg-amber-50', text: 'text-amber-700', ring: 'ring-amber-200', icon: Shield, label: 'Moderate' },
-  Red: { bg: 'bg-red-50', text: 'text-red-700', ring: 'ring-red-200', icon: ShieldAlert, label: 'Caution' },
-}
+import { TIER_BADGE_CONFIG, TIER_FALLBACK_KEY, resolveSafetyBadgeKey, scoreColor } from '@/lib/safetyTier'
 
 function formatETTime(isoStr) {
   if (!isoStr) return null
@@ -42,14 +36,15 @@ function fare(mode) {
 }
 
 function ScoreBadge({ score, badge, size = 'md' }) {
-  const cfg = badgeConfig[badge] || badgeConfig.Green
-  const Icon = cfg.icon
+  const tierKey = resolveSafetyBadgeKey(badge, score)
+  const cfg = TIER_BADGE_CONFIG[tierKey] || TIER_BADGE_CONFIG[TIER_FALLBACK_KEY]
+  const bubble = scoreColor(score)
   const dim = size === 'lg' ? 'w-14 h-14' : 'w-11 h-11'
   const textSize = size === 'lg' ? 'text-lg' : 'text-base'
 
   return (
-    <div className={cn('relative flex items-center justify-center rounded-xl', dim, cfg.bg, 'ring-1', cfg.ring)}>
-      <span className={cn('font-bold', textSize, cfg.text)}>{score}</span>
+    <div className={cn('relative flex items-center justify-center rounded-xl', dim, bubble.bg, 'ring-1', cfg.ring)}>
+      <span className={cn('font-bold', textSize, bubble.text)}>{score}</span>
     </div>
   )
 }
@@ -60,7 +55,9 @@ function RouteCardInner({ route, label, accent, recommended, delay = 0 }) {
   const mode = route.travel_mode || 'walking'
   const MIcon = modeIcon(mode, route.transit_segments)
   const ml = modeLabel(mode, route.transit_label)
-  const cfg = badgeConfig[route.badge] || badgeConfig.Green
+  const tierKey = resolveSafetyBadgeKey(route.badge, route.score)
+  const cfg = TIER_BADGE_CONFIG[tierKey] || TIER_BADGE_CONFIG[TIER_FALLBACK_KEY]
+  const TierIcon = cfg.icon
   const segments = route.transit_segments || []
   const isTransit = mode === 'transit'
 
@@ -112,7 +109,7 @@ function RouteCardInner({ route, label, accent, recommended, delay = 0 }) {
               'inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold ring-1',
               cfg.bg, cfg.text, cfg.ring,
             )}>
-              <cfg.icon className="h-3 w-3" />
+              <TierIcon className="h-3 w-3" />
               {cfg.label}
             </div>
           </div>

@@ -166,7 +166,7 @@ function MapContent({ segments, coords, zones, startCoord, endCoord, hasSegments
         </>
       )}
 
-      {!isRideshare && zones.map((z, i) => (
+      {zones.map((z, i) => (
         <Circle
           key={i}
           center={{ lat: z.center.lat, lng: z.center.lng }}

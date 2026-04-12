@@ -74,7 +74,7 @@ function computeTransitPenalty(transitSegments, period) {
 
 /**
  * @param {number} baseScore - Crime-normalized score (0–100, higher = safer)
- * @param {string} travelMode - 'walking' | 'transit'
+ * @param {string} travelMode - 'walking' | 'transit' | 'rideshare'
  * @param {object[]} transitSegments
  * @returns {{ score: number, adjustment: number, period: string, period_label: string, hour_et: number, applies_to: string, base_score: number }}
  */
@@ -86,7 +86,11 @@ function applyTimeOfDayToScore(baseScore, travelMode, transitSegments) {
     let adjustment = 0;
     let appliesTo = 'walking';
 
-    if (travelMode === 'transit' && transitSegments && transitSegments.length > 0) {
+    if (travelMode === 'rideshare') {
+        // Mostly in-vehicle; small night penalty (same magnitude as rail).
+        adjustment = p.rail;
+        appliesTo = 'rideshare';
+    } else if (travelMode === 'transit' && transitSegments && transitSegments.length > 0) {
         adjustment = computeTransitPenalty(transitSegments, period);
         appliesTo = 'transit';
     } else {

@@ -1,18 +1,12 @@
 import { motion } from 'framer-motion'
 import {
-  ShieldCheck, Shield, ShieldAlert,
   Clock, DollarSign, Footprints, Bus, TrainFront, Train,
   ArrowRight, MapPin, AlertTriangle,
 } from 'lucide-react'
 import { RouteMap } from '@/components/RouteMap'
 import { EmptyState } from '@/components/EmptyState'
 import { cn } from '@/lib/utils'
-
-const badgeCfg = {
-  Green: { bg: 'bg-emerald-50', text: 'text-emerald-700', ring: 'ring-emerald-200', icon: ShieldCheck, label: 'Safe' },
-  Yellow: { bg: 'bg-amber-50', text: 'text-amber-700', ring: 'ring-amber-200', icon: Shield, label: 'Moderate' },
-  Red: { bg: 'bg-red-50', text: 'text-red-700', ring: 'ring-red-200', icon: ShieldAlert, label: 'Caution' },
-}
+import { TIER_BADGE_CONFIG, TIER_FALLBACK_KEY, resolveSafetyBadgeKey, scoreColor } from '@/lib/safetyTier'
 
 function formatETTime(isoStr) {
   if (!isoStr) return null
@@ -41,7 +35,9 @@ export default function OverviewPage({ data }) {
   const mode = route.travel_mode || 'walking'
   const isTransit = mode === 'transit'
   const segments = route.transit_segments || []
-  const cfg = badgeCfg[route.badge] || badgeCfg.Green
+  const tierKey = resolveSafetyBadgeKey(route.badge, route.score)
+  const cfg = TIER_BADGE_CONFIG[tierKey] || TIER_BADGE_CONFIG[TIER_FALLBACK_KEY]
+  const scoreBubble = scoreColor(route.score ?? safety.score)
   const BadgeIcon = cfg.icon
   const septaFare = data.fares?.septa_fares?.base_fare_usd
   const incidents = route.incident_summary?.total_incidents ?? safety.incident_summary?.total_incidents ?? 0
@@ -62,7 +58,7 @@ export default function OverviewPage({ data }) {
         transition={{ duration: 0.4 }}
         className="glass rounded-2xl px-5 py-4 flex items-center gap-4"
       >
-        <div className={cn('flex items-center justify-center w-12 h-12 rounded-xl text-xl font-bold', cfg.bg, cfg.text)}>
+        <div className={cn('flex items-center justify-center w-12 h-12 rounded-xl text-xl font-bold', scoreBubble.bg, scoreBubble.text)}>
           {route.score ?? safety.score}
         </div>
         <div className="flex-1 min-w-0">

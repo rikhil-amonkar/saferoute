@@ -3,14 +3,9 @@ import { RouteMap } from '@/components/RouteMap'
 import { DangerZonesList } from '@/components/DangerZonesList'
 import { IncidentBreakdown } from '@/components/IncidentBreakdown'
 import { EmptyState } from '@/components/EmptyState'
-import { ShieldCheck, Shield, ShieldAlert, AlertTriangle, MapPin } from 'lucide-react'
+import { AlertTriangle, MapPin } from 'lucide-react'
 import { cn } from '@/lib/utils'
-
-const badgeCfg = {
-  Green: { bg: 'bg-emerald-50', text: 'text-emerald-700', ring: 'ring-emerald-200', icon: ShieldCheck, label: 'Safe' },
-  Yellow: { bg: 'bg-amber-50', text: 'text-amber-700', ring: 'ring-amber-200', icon: Shield, label: 'Moderate' },
-  Red: { bg: 'bg-red-50', text: 'text-red-700', ring: 'ring-red-200', icon: ShieldAlert, label: 'Caution' },
-}
+import { TIER_BADGE_CONFIG, TIER_FALLBACK_KEY, resolveSafetyBadgeKey, scoreColor } from '@/lib/safetyTier'
 
 export default function SafetyPage({ safety, locations }) {
   if (!safety?.available) return <EmptyState tab="safety" />
@@ -18,7 +13,9 @@ export default function SafetyPage({ safety, locations }) {
   const sameRoute = safety.same_route ?? true
   const safest = safety.safest_route || safety
   const fastest = safety
-  const cfg = badgeCfg[safest.badge || safety.badge] || badgeCfg.Green
+  const tierKey = resolveSafetyBadgeKey(safest.badge || safety.badge, safest.score ?? safety.score)
+  const cfg = TIER_BADGE_CONFIG[tierKey] || TIER_BADGE_CONFIG[TIER_FALLBACK_KEY]
+  const scoreBubble = scoreColor(safest.score ?? safety.score)
   const BadgeIcon = cfg.icon
 
   return (
@@ -37,7 +34,7 @@ export default function SafetyPage({ safety, locations }) {
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className={cn('flex items-center justify-center w-16 h-16 rounded-2xl text-2xl font-bold', cfg.bg, cfg.text)}>
+            <div className={cn('flex items-center justify-center w-16 h-16 rounded-2xl text-2xl font-bold', scoreBubble.bg, scoreBubble.text)}>
               {safest.score ?? safety.score}
             </div>
             <div>

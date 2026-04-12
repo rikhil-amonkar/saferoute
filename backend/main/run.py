@@ -122,6 +122,79 @@ def call_crime_api(
         return {"success": False, "error": str(e)}
 
 
+def call_crime_rideshare_score(
+    pickup_lat: float,
+    pickup_lng: float,
+    dropoff_lat: float,
+    dropoff_lng: float,
+    drive_polyline: list,
+    drive_distance_m: float | None,
+    port: int | str = 8000,
+) -> dict:
+    """POST /score-rideshare — crime near pickup & drop-off only (station-style buffers; no corridor along the drive)."""
+    url = f"http://localhost:{port}/score-rideshare"
+    payload = {
+        "pickup": {"lat": pickup_lat, "lng": pickup_lng},
+        "dropoff": {"lat": dropoff_lat, "lng": dropoff_lng},
+        "drive_polyline": drive_polyline or [],
+        "drive_distance_m": drive_distance_m,
+    }
+    body = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=body,
+        method="POST",
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            return json.loads(resp.read().decode())
+    except urllib.error.HTTPError as e:
+        try:
+            err_body = json.loads(e.read().decode())
+            return err_body
+        except Exception:
+            return {"success": False, "error": f"Crime API HTTP {e.code}"}
+    except urllib.error.URLError as e:
+        return {
+            "success": False,
+            "error": f"Crime API unreachable (is it running on port {port}?): {e}",
+        }
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+def enrich_fares_rideshare_safety(
+    fares_section: dict,
+    start_lat: float,
+    start_lng: float,
+    end_lat: float,
+    end_lng: float,
+    port: int | str,
+) -> dict:
+    rs = fares_section.get("rideshare")
+    if not rs:
+        return fares_section
+    poly = rs.get("drive_polyline") or []
+    dist_m = rs.get("drive_distance_m")
+    data = call_crime_rideshare_score(
+        start_lat,
+        start_lng,
+        end_lat,
+        end_lng,
+        poly,
+        dist_m,
+        port=port,
+    )
+    if data.get("success"):
+        out = {k: v for k, v in data.items() if k != "success"}
+        rs["safety"] = out
+    else:
+        print(f"  [rideshare safety] {data.get('error', 'unknown')}")
+    fares_section["rideshare"] = rs
+    return fares_section
+
+
 # ---------------------------------------------------------------------------
 # Build safety section
 # ---------------------------------------------------------------------------
@@ -184,6 +257,29 @@ def build_safety_section(crime_data: dict) -> dict:
             "incident_summary": safest_raw.get("incident_summary", {}),
             "danger_zones": safest_raw.get("danger_zones", []),
         }
+
+    alts = crime_data.get("sidebar_alternatives")
+    if alts:
+        section["sidebar_alternatives"] = []
+        for item in alts:
+            rr = item.get("route") or {}
+            section["sidebar_alternatives"].append(
+                {
+                    "id": item.get("id"),
+                    "score": item.get("score"),
+                    "badge": item.get("badge"),
+                    "base_safety_score": item.get("base_safety_score"),
+                    "time_of_day": item.get("time_of_day"),
+                    "travel_mode": item.get("travel_mode", "walking"),
+                    "transit_segments": item.get("transit_segments", []),
+                    "transit_label": item.get("transit_label"),
+                    "walking_time_estimate": item.get("time_estimate"),
+                    "walking_distance": item.get("distance"),
+                    "walking_route": _parse_route_block(rr),
+                    "incident_summary": item.get("incident_summary", {}),
+                    "danger_zones": item.get("danger_zones", []),
+                }
+            )
 
     return section
 
@@ -623,8 +719,14 @@ def print_summary(output: dict) -> None:
 
     print()
     rs = fares.get("rideshare", {})
+    rs_safe = rs.get("safety") or {}
     print(f"  FARES ({rs.get('distance_source', '?')}):")
     print(f"  Route distance: {rs.get('road_miles', '?')} mi, ~{rs.get('estimated_drive_minutes', '?')} min")
+    if rs_safe.get("score") is not None:
+        print(
+            f"  Rideshare safety (pickup/drop-off): {rs_safe['score']}/100 [{rs_safe.get('badge', '?')}] "
+            f"— {rs_safe.get('incident_summary', {}).get('total_incidents', 0)} incidents in endpoint buffers"
+        )
     print(f"  Surge: {rs.get('surge_multiplier', '?')}x ({rs.get('surge_reason', '?')})")
     for ride_type, info in rs.get("estimates", {}).items():
         print(f"    {ride_type}: {info['fare_display']}")
@@ -715,6 +817,15 @@ def build_combined_output(
         crime_data = fut_crime.result()
         transit_section = fut_transit.result()
         fares_section = fut_fares.result()
+
+    fares_section = enrich_fares_rideshare_safety(
+        fares_section,
+        start_lat,
+        start_lng,
+        end_lat,
+        end_lng,
+        crime_port,
+    )
 
     safety_section = build_safety_section(crime_data)
 
