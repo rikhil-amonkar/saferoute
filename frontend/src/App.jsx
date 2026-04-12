@@ -6,7 +6,9 @@ import { TabBar } from '@/components/TabBar'
 import { EmptyState } from '@/components/EmptyState'
 import { fetchRouteData } from '@/api'
 import RoutesPage from '@/pages/RoutesPage'
-import { Loader2, Construction } from 'lucide-react'
+import SafetyBreakdownPage from '@/pages/SafetyBreakdownPage'
+import { Loader2, MapPin } from 'lucide-react'
+import { normalizeQuery, hashGoogleLocation } from '@/lib/locationHash'
 
 const GMAPS_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || ''
 
@@ -17,6 +19,15 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('routes')
   const [elapsed, setElapsed] = useState(0)
   const timerRef = useRef(null)
+  /** After a successful analyze: normalized inputs + Google fingerprints for skip-on-repeat */
+  const lastSuccessRef = useRef({
+    normStart: '',
+    normEnd: '',
+    startHash: '',
+    endHash: '',
+  })
+  const [cacheNotice, setCacheNotice] = useState(null)
+  const cacheNoticeTimerRef = useRef(null)
 
   useEffect(() => {
     if (loading) {
@@ -29,13 +40,54 @@ export default function App() {
   }, [loading])
 
   const handleSearch = async ({ start, end }) => {
+    const ns = normalizeQuery(start)
+    const ne = normalizeQuery(end)
+    const prev = lastSuccessRef.current
+
+    const fingerprintsMatch =
+      data?.locations?.start &&
+      data?.locations?.end &&
+      hashGoogleLocation(data.locations.start) === prev.startHash &&
+      hashGoogleLocation(data.locations.end) === prev.endHash
+
+    if (
+      data &&
+      prev.normStart === ns &&
+      prev.normEnd === ne &&
+      prev.normStart !== '' &&
+      fingerprintsMatch
+    ) {
+      const loc = data.locations
+      if (cacheNoticeTimerRef.current) {
+        clearTimeout(cacheNoticeTimerRef.current)
+      }
+      setCacheNotice({
+        startHash: prev.startHash,
+        endHash: prev.endHash,
+        start: loc.start,
+        end: loc.end,
+      })
+      cacheNoticeTimerRef.current = window.setTimeout(() => {
+        setCacheNotice(null)
+        cacheNoticeTimerRef.current = null
+      }, 8000)
+      return
+    }
+
     setLoading(true)
     setError(null)
-    setData(null)
+    setCacheNotice(null)
+    // Keep existing route data visible until the new response arrives (no flash to empty state)
 
     try {
       const result = await fetchRouteData(start, end)
       setData(result)
+      lastSuccessRef.current = {
+        normStart: ns,
+        normEnd: ne,
+        startHash: hashGoogleLocation(result.locations.start),
+        endHash: hashGoogleLocation(result.locations.end),
+      }
       setActiveTab('routes')
     } catch (err) {
       setError(err.message || 'Something went wrong. Make sure the backend servers are running.')
@@ -45,10 +97,72 @@ export default function App() {
   }
 
   return (
-    <APIProvider apiKey={GMAPS_KEY}>
+    <APIProvider
+      apiKey={GMAPS_KEY}
+      libraries={['places']}
+      region="us"
+      language="en"
+      onError={(err) => {
+        console.error('[Google Maps API]', err)
+      }}
+    >
       <div className="min-h-screen">
+        {!String(GMAPS_KEY || '').trim() && (
+          <div className="max-w-[1400px] mx-auto px-4 pt-3">
+            <div className="rounded-lg border border-red-200 bg-red-50/95 px-3 py-2 text-sm text-red-800">
+              Set <code className="text-xs font-mono">VITE_GOOGLE_MAPS_API_KEY</code> in{' '}
+              <code className="text-xs font-mono">frontend/.env</code> and restart{' '}
+              <code className="text-xs font-mono">npm run dev</code> for address autocomplete.
+            </div>
+          </div>
+        )}
         <TopBar onSearch={handleSearch} loading={loading} />
         <TabBar activeTab={activeTab} onTabChange={setActiveTab} />
+
+        <AnimatePresence>
+          {cacheNotice && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              className="max-w-[1400px] mx-auto px-4 mt-3"
+            >
+              <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/90 backdrop-blur-sm px-4 py-3 text-sm text-emerald-950 shadow-sm">
+                <p className="font-semibold text-emerald-900 mb-2">
+                  Same locations as your last analysis — cached result (no new request).
+                </p>
+                <div className="grid gap-2 sm:grid-cols-2 text-xs text-emerald-900/90">
+                  <div className="flex gap-2 items-start">
+                    <MapPin className="h-4 w-4 shrink-0 mt-0.5 text-emerald-700" />
+                    <div>
+                      <span className="font-medium">Start</span>
+                      <span className="ml-1 font-mono text-[11px] text-emerald-800">
+                        #{cacheNotice.startHash}
+                      </span>
+                      <div className="text-neutral-600 mt-0.5 tabular-nums">
+                        {cacheNotice.start?.coordinates?.lat?.toFixed(5)},{' '}
+                        {cacheNotice.start?.coordinates?.lng?.toFixed(5)}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex gap-2 items-start">
+                    <MapPin className="h-4 w-4 shrink-0 mt-0.5 text-emerald-700" />
+                    <div>
+                      <span className="font-medium">Destination</span>
+                      <span className="ml-1 font-mono text-[11px] text-emerald-800">
+                        #{cacheNotice.endHash}
+                      </span>
+                      <div className="text-neutral-600 mt-0.5 tabular-nums">
+                        {cacheNotice.end?.coordinates?.lat?.toFixed(5)},{' '}
+                        {cacheNotice.end?.coordinates?.lng?.toFixed(5)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {error && (
           <motion.div
@@ -64,20 +178,54 @@ export default function App() {
 
         <main className="max-w-[1400px] mx-auto px-4 mt-5">
           <AnimatePresence mode="wait">
-            {loading ? (
-              <LoadingScreen elapsed={elapsed} key="loading" />
-            ) : (
-              <motion.div key={activeTab}>
-                {activeTab === 'routes' && (
-                  data ? <RoutesPage data={data} /> : <EmptyState tab="overview" />
-                )}
-                {activeTab === 'more' && <MorePlaceholder />}
-              </motion.div>
-            )}
+            <motion.div key={activeTab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              {activeTab === 'routes' && (
+                <>
+                  {loading && !data && <LoadingScreen elapsed={elapsed} key="initial-load" />}
+                  {!loading && !data && <EmptyState tab="overview" />}
+                  {data && <RoutesPage data={data} />}
+                </>
+              )}
+              {activeTab === 'safety' && <SafetyBreakdownPage data={data} />}
+            </motion.div>
+          </AnimatePresence>
+          <AnimatePresence>
+            {loading && data && <RefetchOverlay elapsed={elapsed} key="refetch" />}
           </AnimatePresence>
         </main>
       </div>
     </APIProvider>
+  )
+}
+
+function RefetchOverlay({ elapsed }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      className="fixed inset-0 z-40 flex items-center justify-center p-6 bg-neutral-900/20 backdrop-blur-[2px]"
+      aria-busy="true"
+      aria-live="polite"
+      aria-label="Loading updated routes"
+    >
+      <motion.div
+        initial={{ scale: 0.96, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.96, opacity: 0 }}
+        transition={{ duration: 0.2 }}
+        className="w-full max-w-sm rounded-2xl border border-white/60 bg-white/85 px-6 py-5 text-center shadow-2xl backdrop-blur-md"
+      >
+        <Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-neutral-500" />
+        <p className="text-sm font-semibold text-neutral-900">Updating your routes…</p>
+        <p className="mt-0.5 text-xs text-neutral-500">Safety, transit, and fares</p>
+        <p className="mt-3 tabular-nums text-xl font-bold text-neutral-800">
+          {elapsed.toFixed(1)}
+          <span className="ml-1 text-sm font-semibold text-neutral-400">s</span>
+        </p>
+      </motion.div>
+    </motion.div>
   )
 }
 
@@ -123,20 +271,3 @@ function LoadingScreen({ elapsed }) {
   )
 }
 
-function MorePlaceholder() {
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="flex flex-col items-center justify-center py-32"
-    >
-      <div className="flex items-center justify-center w-16 h-16 rounded-2xl bg-neutral-100 mb-5">
-        <Construction className="h-7 w-7 text-neutral-400" />
-      </div>
-      <h3 className="text-lg font-semibold text-neutral-700 mb-2">Coming Soon</h3>
-      <p className="text-sm text-neutral-500 text-center max-w-sm">
-        This section is under construction. More features will be added here.
-      </p>
-    </motion.div>
-  )
-}

@@ -13,6 +13,8 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
+import functools
 import importlib.util
 import json
 import os
@@ -80,9 +82,24 @@ PHILADELPHIA_TZ = ZoneInfo("America/New_York")
 # ---------------------------------------------------------------------------
 # Crime API
 # ---------------------------------------------------------------------------
-def call_crime_api(start: str, end: str, port: int | str = 8000) -> dict:
+def call_crime_api(
+    start: str,
+    end: str,
+    port: int | str = 8000,
+    *,
+    start_lat: float | None = None,
+    start_lng: float | None = None,
+    end_lat: float | None = None,
+    end_lng: float | None = None,
+) -> dict:
+    """POST /calculate-score. Pass coordinates when already geocoded to skip extra Google Geocoding in Crime API."""
     url = f"http://localhost:{port}/calculate-score"
-    body = json.dumps({"start": start, "end": end}).encode("utf-8")
+    payload: dict = {"start": start, "end": end}
+    if start_lat is not None and start_lng is not None:
+        payload["start_coords"] = {"lat": start_lat, "lng": start_lng}
+    if end_lat is not None and end_lng is not None:
+        payload["end_coords"] = {"lat": end_lat, "lng": end_lng}
+    body = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(
         url, data=body, method="POST",
         headers={"Content-Type": "application/json"},
@@ -137,6 +154,8 @@ def build_safety_section(crime_data: dict) -> dict:
         "same_route": crime_data.get("same_route", True),
         "score": crime_data.get("score"),
         "badge": crime_data.get("badge"),
+        "base_safety_score": crime_data.get("base_safety_score"),
+        "time_of_day": crime_data.get("time_of_day"),
         "travel_mode": crime_data.get("travel_mode", "walking"),
         "transit_segments": crime_data.get("transit_segments", []),
         "transit_label": crime_data.get("transit_label"),
@@ -154,6 +173,8 @@ def build_safety_section(crime_data: dict) -> dict:
         section["safest_route"] = {
             "score": safest_raw.get("score"),
             "badge": safest_raw.get("badge"),
+            "base_safety_score": safest_raw.get("base_safety_score"),
+            "time_of_day": safest_raw.get("time_of_day"),
             "travel_mode": safest_raw.get("travel_mode", "walking"),
             "transit_segments": safest_raw.get("transit_segments", []),
             "transit_label": safest_raw.get("transit_label"),
@@ -170,6 +191,9 @@ def build_safety_section(crime_data: dict) -> dict:
 # ---------------------------------------------------------------------------
 # Build transit section
 # ---------------------------------------------------------------------------
+DEFAULT_TRANSIT_STOPS = 4
+
+
 def build_transit_data(
     user_lat: float,
     user_lng: float,
@@ -177,7 +201,7 @@ def build_transit_data(
     dest_lng: float,
     destination_query: str,
     api_key: str,
-    n: int = 8,
+    n: int = DEFAULT_TRANSIT_STOPS,
     transport: str = "all",
 ) -> dict:
     rows = merge_septa_transit_locations(user_lat, user_lng)
@@ -241,8 +265,17 @@ def build_transit_data(
 
     veh_flat = _flatten_transit_view_all(transit_view_all)
 
-    stops_out = []
-    for rank, (walk_m, row, (sla, slo), el_w, el_d) in enumerate(top, 1):
+    def _enrich_one_stop(
+        args: tuple[
+            int,
+            float | None,
+            dict,
+            tuple[float, float],
+            dict | None,
+            dict | None,
+        ],
+    ) -> dict:
+        rank, _walk_m, row, (sla, slo), el_w, el_d = args
         name = (row.get("location_name") or "").strip() or "(unnamed)"
         lt = row.get("location_type") or "?"
         lt_human = TYPE_LABEL.get(lt, lt)
@@ -278,7 +311,7 @@ def build_transit_data(
         if lt == "rail_stations":
             arrivals_text = septa_arrivals_blurb(name, results=6)
 
-        stop_entry = {
+        stop_entry: dict = {
             "rank": rank,
             "name": name,
             "type": lt_human,
@@ -299,25 +332,40 @@ def build_transit_data(
             stop_entry["next_trains"] = nta_data
         if arrivals_text:
             stop_entry["station_departures"] = arrivals_text
+        return stop_entry
 
-        stops_out.append(stop_entry)
+    def _closest_rail_block() -> dict | None:
+        try:
+            result = closest_regional_rail_station(user_lat, user_lng)
+            if result:
+                rail_row, rail_dist = result
+                return {
+                    "name": rail_row.get("location_name", "?"),
+                    "septa_id": str(rail_row.get("location_id", "?")),
+                    "distance_miles": round(rail_dist, 3),
+                    "coordinates": {
+                        "lat": float(rail_row.get("location_lat", 0)),
+                        "lng": float(rail_row.get("location_lon", 0)),
+                    },
+                }
+        except Exception:
+            pass
+        return None
 
-    closest_rail = None
-    try:
-        result = closest_regional_rail_station(user_lat, user_lng)
-        if result:
-            rail_row, rail_dist = result
-            closest_rail = {
-                "name": rail_row.get("location_name", "?"),
-                "septa_id": str(rail_row.get("location_id", "?")),
-                "distance_miles": round(rail_dist, 3),
-                "coordinates": {
-                    "lat": float(rail_row.get("location_lat", 0)),
-                    "lng": float(rail_row.get("location_lon", 0)),
-                },
-            }
-    except Exception:
-        pass
+    stop_tasks = [
+        (rank, walk_m, row, (sla, slo), el_w, el_d)
+        for rank, (walk_m, row, (sla, slo), el_w, el_d) in enumerate(top, start=1)
+    ]
+    n_tasks = len(stop_tasks)
+    workers = min(8, max(1, n_tasks + 1))
+    if n_tasks == 0:
+        stops_out = []
+        closest_rail = _closest_rail_block()
+    else:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+            fut_rail = pool.submit(_closest_rail_block)
+            stops_out = list(pool.map(_enrich_one_stop, stop_tasks))
+            closest_rail = fut_rail.result()
 
     return {
         "available": True,
@@ -590,7 +638,7 @@ def print_summary(output: dict) -> None:
 def build_combined_output(
     start_name: str,
     end_name: str,
-    n_stops: int = 8,
+    n_stops: int = DEFAULT_TRANSIT_STOPS,
     transport: str = "all",
 ) -> dict:
     now_et = datetime.now(PHILADELPHIA_TZ)
@@ -603,18 +651,71 @@ def build_combined_output(
     start_lat, start_lng = geocode_destination(
         start_name, api_key, origin_lat=39.9526, origin_lng=-75.1652
     )
-    start_address = reverse_geocode(start_lat, start_lng, api_key)
 
-    print(f"[2/6] Geocoding end: {end_name!r}")
-    end_lat, end_lng = geocode_destination(
-        end_name, api_key, origin_lat=start_lat, origin_lng=start_lng
-    )
-    end_address = reverse_geocode(end_lat, end_lng, api_key)
+    print(f"[2/6] Geocoding end + reverse geocodes (parallel)…")
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as geo_pool:
+        fut_end = geo_pool.submit(
+            functools.partial(
+                geocode_destination,
+                end_name,
+                api_key,
+                origin_lat=start_lat,
+                origin_lng=start_lng,
+            )
+        )
+        fut_rev_start = geo_pool.submit(reverse_geocode, start_lat, start_lng, api_key)
+        end_lat, end_lng = fut_end.result()
+        fut_rev_end = geo_pool.submit(reverse_geocode, end_lat, end_lng, api_key)
+        start_address = fut_rev_start.result()
+        end_address = fut_rev_end.result()
 
     straight_miles = fares_mod.haversine_miles(start_lat, start_lng, end_lat, end_lng)
 
-    print(f"[3/6] Fetching safety score from Crime API (port {crime_port})...")
-    crime_data = call_crime_api(start_address, end_address, port=crime_port)
+    print(
+        f"[3/6] Crime + transit + fares (parallel) — Crime API (port {crime_port}), "
+        f"SEPTA ({transport}), rideshare…"
+    )
+
+    def _fetch_crime() -> dict:
+        return call_crime_api(
+            start_address,
+            end_address,
+            port=crime_port,
+            start_lat=start_lat,
+            start_lng=start_lng,
+            end_lat=end_lat,
+            end_lng=end_lng,
+        )
+
+    def _fetch_transit() -> dict:
+        return build_transit_data(
+            start_lat,
+            start_lng,
+            end_lat,
+            end_lng,
+            end_name,
+            api_key,
+            n=n_stops,
+            transport=transport,
+        )
+
+    def _fetch_fares() -> dict:
+        return build_fares_data(
+            start_lat,
+            start_lng,
+            end_lat,
+            end_lng,
+            api_key=api_key,
+        )
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
+        fut_crime = executor.submit(_fetch_crime)
+        fut_transit = executor.submit(_fetch_transit)
+        fut_fares = executor.submit(_fetch_fares)
+        crime_data = fut_crime.result()
+        transit_section = fut_transit.result()
+        fares_section = fut_fares.result()
+
     safety_section = build_safety_section(crime_data)
 
     if safety_section["available"]:
@@ -643,19 +744,7 @@ def build_combined_output(
         routed_dist_m = wr["distance_meters"]
         routed_dur_s = wr.get("duration_seconds")
 
-    print(f"[4/6] Finding SEPTA transit options ({transport})...")
-    transit_section = build_transit_data(
-        start_lat, start_lng, end_lat, end_lng,
-        end_name, api_key, n=n_stops, transport=transport,
-    )
-
-    print("[5/6] Fetching driving route & calculating rideshare fares...")
-    fares_section = build_fares_data(
-        start_lat, start_lng, end_lat, end_lng,
-        api_key=api_key,
-    )
-
-    print("[6/6] Assembling final output...")
+    print("[4/6] Assembling final output...")
 
     output = {
         "meta": {
@@ -705,7 +794,12 @@ def main() -> int:
     )
     p.add_argument("--start", "-s", default=None, help="Starting location (name or address)")
     p.add_argument("--end", "-e", default=None, help="Destination (name or address)")
-    p.add_argument("-n", type=int, default=8, help="Number of transit stops to return (default 8)")
+    p.add_argument(
+        "-n",
+        type=int,
+        default=DEFAULT_TRANSIT_STOPS,
+        help=f"Number of transit stops to return (default {DEFAULT_TRANSIT_STOPS})",
+    )
     p.add_argument(
         "--transport", "--mode",
         choices=("all", "bus", "trolley", "subway", "train"),

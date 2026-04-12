@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Shield, Navigation, MapPin, Search } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { PlacesAutocompleteField } from '@/components/PlacesAutocompleteField'
 
 export function TopBar({ onSearch, loading }) {
   const [start, setStart] = useState('')
@@ -21,7 +22,7 @@ export function TopBar({ onSearch, loading }) {
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="sticky top-0 z-50 glass-strong border-b border-neutral-200/40"
+      className="sticky top-0 z-50 overflow-visible glass-strong border-b border-neutral-200/40"
     >
       <div className="max-w-[1400px] mx-auto px-4 py-3">
         <form onSubmit={handleSubmit} className="flex items-center gap-3">
@@ -35,35 +36,22 @@ export function TopBar({ onSearch, loading }) {
           </div>
 
           <div className="flex items-center gap-2 flex-1 min-w-0">
-            <div className="relative flex-1 min-w-0">
-              <Navigation className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-400 pointer-events-none" />
-              <input
-                value={start}
-                onChange={e => setStart(e.target.value)}
-                placeholder="Start"
-                className={cn(
-                  'w-full h-9 rounded-lg border border-neutral-200/80 bg-white/60 backdrop-blur-sm',
-                  'pl-8 pr-3 text-sm text-neutral-900 placeholder:text-neutral-400',
-                  'focus:outline-none focus:ring-2 focus:ring-neutral-200 focus:border-transparent',
-                  'transition-all duration-200'
-                )}
-              />
-            </div>
-
-            <div className="relative flex-1 min-w-0">
-              <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-400 pointer-events-none" />
-              <input
-                value={end}
-                onChange={e => setEnd(e.target.value)}
-                placeholder="Destination"
-                className={cn(
-                  'w-full h-9 rounded-lg border border-neutral-200/80 bg-white/60 backdrop-blur-sm',
-                  'pl-8 pr-3 text-sm text-neutral-900 placeholder:text-neutral-400',
-                  'focus:outline-none focus:ring-2 focus:ring-neutral-200 focus:border-transparent',
-                  'transition-all duration-200'
-                )}
-              />
-            </div>
+            <PlacesAutocompleteField
+              id="saferoute-start"
+              value={start}
+              onChange={setStart}
+              placeholder="Start"
+              icon={Navigation}
+              disabled={loading}
+            />
+            <PlacesAutocompleteField
+              id="saferoute-end"
+              value={end}
+              onChange={setEnd}
+              placeholder="Destination"
+              icon={MapPin}
+              disabled={loading}
+            />
           </div>
 
           <button

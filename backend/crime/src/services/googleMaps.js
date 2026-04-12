@@ -15,13 +15,35 @@ function parseRoute(route) {
     };
 }
 
-async function getRouteData(origin, destination) {
+/**
+ * @param {string} origin - address or "lat,lng"
+ * @param {string} destination - address or "lat,lng"
+ * @param {{ originLatLng?: { lat: number, lng: number }, destLatLng?: { lat: number, lng: number } }} [options] - if set, skips address resolution for Directions (coords from main backend)
+ */
+function maxWalkingRoutesFromEnv() {
+    const raw = process.env.CRIME_MAX_WALKING_ROUTES;
+    const n = raw != null && raw !== '' ? parseInt(raw, 10) : 2;
+    if (!Number.isFinite(n) || n < 1) return 2;
+    return Math.min(3, n);
+}
+
+async function getRouteData(origin, destination, options = {}) {
+    const o =
+        options.originLatLng != null
+            ? `${options.originLatLng.lat},${options.originLatLng.lng}`
+            : origin;
+    const d =
+        options.destLatLng != null
+            ? `${options.destLatLng.lat},${options.destLatLng.lng}`
+            : destination;
+    const useAlternatives = process.env.CRIME_DIRECTIONS_ALTERNATIVES !== 'false';
+    const maxRoutes = maxWalkingRoutesFromEnv();
     const response = await client.directions({
         params: {
-            origin,
-            destination,
+            origin: o,
+            destination: d,
             mode: 'walking',
-            alternatives: true,
+            alternatives: useAlternatives,
             key: process.env.GOOGLE_MAPS_API_KEY
         }
     });
@@ -30,7 +52,9 @@ async function getRouteData(origin, destination) {
         throw new Error(`Google Maps Error: ${response.data.status}`);
     }
 
-    return response.data.routes.map(r => ({
+    const routes = response.data.routes || [];
+    const sliced = useAlternatives ? routes.slice(0, maxRoutes) : routes;
+    return sliced.map(r => ({
         ...parseRoute(r),
         travel_mode: 'walking',
         transit_segments: [],
@@ -56,12 +80,21 @@ async function geocodeAddress(address) {
  * Fetch transit route using Google Routes API v2 (computeRoutes).
  * Returns the full polyline, walking-only polyline, and transit segment details.
  */
-async function getTransitRoute(origin, destination) {
+/**
+ * @param {{ originLatLng?: { lat: number, lng: number }, destLatLng?: { lat: number, lng: number } }} [options]
+ */
+async function getTransitRoute(origin, destination, options = {}) {
     const apiKey = process.env.GOOGLE_MAPS_API_KEY;
     if (!apiKey) return null;
 
-    const originCoords = await geocodeAddress(origin);
-    const destCoords = await geocodeAddress(destination);
+    let originCoords = options.originLatLng;
+    let destCoords = options.destLatLng;
+    if (!originCoords) {
+        originCoords = await geocodeAddress(origin);
+    }
+    if (!destCoords) {
+        destCoords = await geocodeAddress(destination);
+    }
     if (!originCoords || !destCoords) {
         console.warn('[googleMaps] Could not geocode for transit route');
         return null;
@@ -168,6 +201,7 @@ async function getTransitRoute(origin, destination) {
                     departure_time: td.stopDetails?.departureTime || null,
                     arrival_time: td.stopDetails?.arrivalTime || null,
                     duration_seconds: parseDuration(step.duration) || 0,
+                    distance_meters: step.distanceMeters || 0,
                 };
                 transitSegments.push(segInfo);
 

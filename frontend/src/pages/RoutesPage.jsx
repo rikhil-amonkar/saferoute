@@ -4,10 +4,11 @@ import {
   ShieldCheck, Shield, ShieldAlert,
   Footprints, Bus, TrainFront, Train, Car,
   Clock, DollarSign, ArrowRight, MapPin,
-  AlertTriangle, Navigation,
+  AlertTriangle, Navigation, Sun, Moon,
 } from 'lucide-react'
 import { RouteMap } from '@/components/RouteMap'
 import { cn } from '@/lib/utils'
+import { rideshareTimeAdjustment } from '@/lib/timeOfDay'
 
 const badgeCfg = {
   Green: { bg: 'bg-emerald-50', text: 'text-emerald-700', ring: 'ring-emerald-200', icon: ShieldCheck, label: 'Safe' },
@@ -27,6 +28,12 @@ function distanceIcon(route) {
   if (route.isRideshare) return Car
   if (route.isTransit) return transitIcon(route.transitSegments)
   return Footprints
+}
+
+function badgeFromScore(s) {
+  if (s >= 70) return 'Green'
+  if (s >= 30) return 'Yellow'
+  return 'Red'
 }
 
 function transitIcon(segments) {
@@ -68,7 +75,11 @@ function formatDistance(meters) {
 
 function fmtMeters(m) {
   if (!m || m <= 0) return null
-  if (m < 160) return `${Math.round(m)} ft`
+  if (m < 160) {
+    const ft = Math.round(m * 3.28084)
+    const rounded = Math.max(5, Math.round(ft / 5) * 5)
+    return `${rounded} ft`
+  }
   return `${(m * 0.000621371).toFixed(2)} mi`
 }
 
@@ -76,6 +87,20 @@ function fmtSec(s) {
   if (!s || s <= 0) return null
   const m = Math.round(s / 60)
   return m < 1 ? '< 1 min' : `${m} min`
+}
+
+/** Walking distance and optional duration; only includes known parts (no "—" placeholders). */
+function walkDistanceTimeLine(meters, seconds) {
+  const d = meters && meters > 0 ? fmtMeters(meters) : null
+  const t = fmtSec(seconds)
+  if (d && t) return `${d} · ${t}`
+  if (d) return d
+  if (t) return t
+  return null
+}
+
+function joinDetail(parts) {
+  return parts.filter(Boolean).join(' · ')
 }
 
 function getWalkingSegments(routeSegs) {
@@ -115,6 +140,8 @@ function buildRoutes(data) {
     ridesharePolyline: null,
     incidents: safest.incident_summary?.total_incidents ?? safety.incident_summary?.total_incidents ?? 0,
     zones: safest.danger_zones?.length ?? safety.danger_zones?.length ?? 0,
+    timeOfDay: safest.time_of_day ?? safety.time_of_day,
+    baseSafetyScore: safest.base_safety_score ?? safety.base_safety_score,
   })
 
   if (!sameRoute) {
@@ -140,6 +167,8 @@ function buildRoutes(data) {
       ridesharePolyline: null,
       incidents: safety.incident_summary?.total_incidents ?? 0,
       zones: safety.danger_zones?.length ?? 0,
+      timeOfDay: safety.time_of_day,
+      baseSafetyScore: safety.base_safety_score,
     })
   }
 
@@ -154,14 +183,16 @@ function buildRoutes(data) {
 
     for (const [key, est] of Object.entries(rs.estimates)) {
       const labels = { uberX: 'UberX', uberXL: 'UberXL', uberBlack: 'Uber Black' }
+      const rt = rideshareTimeAdjustment()
+      const uberScore = Math.max(0, Math.min(100, 75 + rt.adjustment))
       routes.push({
         id: key,
         label: labels[key] || key,
         sublabel: `Direct ride${surgeNote}`,
         mode: 'rideshare',
         icon: Car,
-        score: 75,
-        badge: 'Green',
+        score: uberScore,
+        badge: badgeFromScore(uberScore),
         time: driveTime,
         distance: driveDist,
         fare: est.fare_display,
@@ -174,6 +205,13 @@ function buildRoutes(data) {
         ridesharePolyline: drivePoly.length > 0 ? drivePoly : null,
         incidents: 0,
         zones: 0,
+        timeOfDay: {
+          period: rt.period,
+          label: rt.label,
+          adjustment: rt.adjustment,
+          applies_to: 'rideshare',
+        },
+        baseSafetyScore: 75,
       })
     }
   }
@@ -297,6 +335,43 @@ function SidebarCard({ route, isActive, onClick }) {
 }
 
 
+function TimeOfDayHint({ tod }) {
+  if (!tod) return null
+  const isDay = tod.period === 'day'
+  const Icon = isDay ? Sun : Moon
+  const adj = tod.adjustment
+  const applies = tod.applies_to
+
+  let sub = null
+  if (applies === 'walking' && adj !== 0) {
+    sub = 'Night and evening lower the score a bit more for walking than for transit.'
+  } else if (applies === 'transit' && adj !== 0) {
+    sub = 'Rail, subway, and trolley are adjusted lightly; buses a bit more (stops and waits).'
+  } else if (applies === 'rideshare' && adj !== 0) {
+    sub = 'Small evening or late-night tweak — you are not on the street for this trip.'
+  }
+
+  return (
+    <div className="flex items-start gap-2.5 rounded-xl border border-neutral-200/60 bg-neutral-50/50 px-3 py-2.5">
+      <Icon className={cn('h-4 w-4 shrink-0 mt-0.5', isDay ? 'text-amber-500' : 'text-indigo-500')} aria-hidden />
+      <div className="min-w-0 text-sm leading-snug">
+        <span className="font-semibold text-neutral-900">Time of day</span>
+        <span className="text-neutral-600"> · {tod.label}</span>
+        {adj !== 0 ? (
+          <span className="text-neutral-800">
+            {' · '}
+            <span className="font-medium">{adj} pts</span>
+            {' vs. daytime baseline'}
+          </span>
+        ) : (
+          <span className="text-neutral-600"> · no extra penalty</span>
+        )}
+        {sub && <p className="text-xs text-neutral-500 mt-1.5">{sub}</p>}
+      </div>
+    </div>
+  )
+}
+
 function RouteDescription({ route, data }) {
   if (!route) return null
 
@@ -316,12 +391,17 @@ function RouteDescription({ route, data }) {
     const rs = fares?.rideshare
     const est = rs?.estimates?.[route.id]
     costRows.push({ label: route.label, amount: est?.fare_display || route.fare, free: false })
-    distRows.push({ label: 'Drive', distance: route.distance, time: route.time })
+    distRows.push({
+      label: 'Drive',
+      detail: joinDetail([route.distance, route.time]),
+    })
   } else if (route.isTransit && route.transitSegments.length > 0) {
-    const walkToLabel = firstWalk
-      ? `Walk to stop (${fmtMeters(firstWalk.distance_meters) || '—'}, ${fmtSec(firstWalk.duration_seconds) || '—'})`
-      : 'Walk to stop'
-    costRows.push({ label: walkToLabel, amount: 'Free', free: true })
+    const walkToLine = walkDistanceTimeLine(firstWalk?.distance_meters, firstWalk?.duration_seconds)
+    costRows.push({
+      label: walkToLine ? `Walk to stop · ${walkToLine}` : 'Walk to stop',
+      amount: 'Free',
+      free: true,
+    })
 
     for (const seg of route.transitSegments) {
       const typeLabel = transitTypeLabel(seg)
@@ -333,40 +413,45 @@ function RouteDescription({ route, data }) {
       })
     }
 
-    const walkFromLabel = lastWalk && walkSegs.length > 1
-      ? `Walk to destination (${fmtMeters(lastWalk.distance_meters) || '—'}, ${fmtSec(lastWalk.duration_seconds) || '—'})`
-      : 'Walk to destination'
-    costRows.push({ label: walkFromLabel, amount: 'Free', free: true })
+    if (lastWalk && walkSegs.length > 1) {
+      const walkFromLine = walkDistanceTimeLine(lastWalk.distance_meters, lastWalk.duration_seconds)
+      costRows.push({
+        label: walkFromLine ? `Walk to destination · ${walkFromLine}` : 'Walk to destination',
+        amount: 'Free',
+        free: true,
+      })
+    }
 
-    const walkToDist = fmtMeters(firstWalk?.distance_meters)
-    const walkToTime = fmtSec(firstWalk?.duration_seconds)
     distRows.push({
       label: 'Walk to stop',
-      distance: walkToDist || '—',
-      time: walkToTime || '—',
+      detail: walkToLine || 'Walking',
     })
 
     for (const seg of route.transitSegments) {
       const typeLabel = transitTypeLabel(seg)
       const name = seg.line_name || seg.vehicle_name || 'Transit'
       const depTime = formatETTime(seg.departure_time)
+      const stops = seg.num_stops != null && seg.num_stops > 0 ? `${seg.num_stops} stops` : null
+      const dep = depTime ? `Departs ${depTime} ET` : null
       distRows.push({
-        label: `${typeLabel} #${name} (${seg.num_stops} stops)`,
-        distance: '—',
-        time: depTime ? `departs ${depTime}` : '—',
+        label: `${typeLabel} #${name}`,
+        detail: joinDetail([stops, dep]) || 'On board',
       })
     }
 
-    const walkFromDist = lastWalk && walkSegs.length > 1 ? fmtMeters(lastWalk.distance_meters) : null
-    const walkFromTime = lastWalk && walkSegs.length > 1 ? fmtSec(lastWalk.duration_seconds) : null
-    distRows.push({
-      label: 'Walk to destination',
-      distance: walkFromDist || '—',
-      time: walkFromTime || '—',
-    })
+    if (lastWalk && walkSegs.length > 1) {
+      const walkFromLine = walkDistanceTimeLine(lastWalk.distance_meters, lastWalk.duration_seconds)
+      distRows.push({
+        label: 'Walk to destination',
+        detail: walkFromLine || 'Short walk',
+      })
+    }
   } else {
     costRows.push({ label: 'Walking', amount: 'Free', free: true })
-    distRows.push({ label: 'Walk entire route', distance: route.distance, time: route.time })
+    distRows.push({
+      label: 'Walk entire route',
+      detail: joinDetail([route.distance, route.time]),
+    })
   }
 
   const totalFare = route.isRideshare
@@ -395,6 +480,8 @@ function RouteDescription({ route, data }) {
         <span className="text-sm text-neutral-400 ml-auto">{route.time} · {route.distance}</span>
       </div>
 
+      <TimeOfDayHint tod={route.timeOfDay} />
+
       {/* Journey flow */}
       <div>
         <h3 className="text-base font-extrabold text-neutral-900 mb-3 border-b border-neutral-200/50 pb-2">Journey</h3>
@@ -404,18 +491,18 @@ function RouteDescription({ route, data }) {
       {/* Cost breakdown */}
       <div>
         <h3 className="text-base font-extrabold text-neutral-900 mb-3 border-b border-neutral-200/50 pb-2">Cost</h3>
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {costRows.map((r, i) => (
-            <div key={i} className="flex justify-between text-sm">
-              <span className="text-neutral-500">{r.label}</span>
-              <span className={cn('font-medium', r.free ? 'text-green-600 font-semibold' : 'text-neutral-700')}>
+            <div key={i} className="flex justify-between gap-4 text-sm items-baseline">
+              <span className="text-neutral-600 text-left">{r.label}</span>
+              <span className={cn('font-medium shrink-0 text-right', r.free ? 'text-green-600 font-semibold' : 'text-neutral-800')}>
                 {r.amount}
               </span>
             </div>
           ))}
-          <div className="flex justify-between text-sm pt-2 border-t border-neutral-200/60">
+          <div className="flex justify-between gap-4 text-sm pt-2 border-t border-neutral-200/60 items-baseline">
             <span className="font-bold text-neutral-800">Total</span>
-            <span className={cn('font-bold', totalIsFree ? 'text-green-600' : 'text-neutral-900')}>
+            <span className={cn('font-bold shrink-0 text-right', totalIsFree ? 'text-green-600' : 'text-neutral-900')}>
               {totalFare}
             </span>
           </div>
@@ -427,14 +514,14 @@ function RouteDescription({ route, data }) {
         <h3 className="text-base font-extrabold text-neutral-900 mb-3 border-b border-neutral-200/50 pb-2">Distance & Time</h3>
         <div className="space-y-2">
           {distRows.map((r, i) => (
-            <div key={i} className="flex justify-between text-sm">
-              <span className="text-neutral-500">{r.label}</span>
-              <span className="font-medium text-neutral-700">{r.distance} · {r.time}</span>
+            <div key={i} className="flex justify-between gap-4 text-sm items-baseline">
+              <span className="text-neutral-600 shrink-0">{r.label}</span>
+              <span className="font-medium text-neutral-800 text-right">{r.detail}</span>
             </div>
           ))}
-          <div className="flex justify-between text-sm pt-2 border-t border-neutral-200/60">
+          <div className="flex justify-between gap-4 text-sm pt-2 border-t border-neutral-200/60 items-baseline">
             <span className="font-bold text-neutral-800">Total</span>
-            <span className="font-bold text-neutral-900">{route.distance} · {route.time}</span>
+            <span className="font-bold text-neutral-900 text-right">{joinDetail([route.distance, route.time])}</span>
           </div>
         </div>
       </div>
@@ -449,7 +536,7 @@ function RouteDescription({ route, data }) {
 
       {route.isRideshare && (
         <p className="text-sm text-neutral-400">
-          No walking exposure — you're in a vehicle the entire trip. Safety score is 100.
+          No walking exposure — you are in a vehicle the whole trip. Safety score reflects typical rideshare risk, not street crime along the path.
         </p>
       )}
 

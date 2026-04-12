@@ -1,6 +1,7 @@
+require('./loadEnv');
+
 const express = require('express');
 const cors = require('cors');
-require('dotenv').config({ path: require('path').resolve(__dirname, '../../.env') });
 
 const safetyRoutes = require('./src/routes/safety');
 

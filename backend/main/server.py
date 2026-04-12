@@ -30,7 +30,7 @@ class RouteRequest(BaseModel):
     start: str
     end: str
     transport: str = "all"
-    n_stops: int = 8
+    n_stops: int = 4
 
 
 @app.get("/api/health")

@@ -1,10 +1,10 @@
 import { motion } from 'framer-motion'
-import { Route, Layers } from 'lucide-react'
+import { Route, PieChart } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const tabs = [
   { id: 'routes', label: 'Routes', icon: Route },
-  { id: 'more', label: 'More', icon: Layers },
+  { id: 'safety', label: 'Safety breakdown', icon: PieChart },
 ]
 
 export function TabBar({ activeTab, onTabChange }) {

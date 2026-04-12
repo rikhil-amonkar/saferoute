@@ -3,48 +3,81 @@ const router = express.Router();
 const db = require('../db/supabase');
 const { getRouteData, getTransitRoute } = require('../services/googleMaps');
 const { calculateFinalScore, getBadgeColor } = require('../utils/math');
+const { applyTimeOfDayToScore } = require('../utils/timeOfDay');
+const { ageDaysSql, decayMultiplierSql, HISTORY_WINDOW_DAYS } = require('../utils/incidentDecay');
+
+const _AGE_SQL = ageDaysSql();
+const _DECAY_SQL = decayMultiplierSql(_AGE_SQL);
+
+/** Cap rows returned for scoring UI (smaller = faster JSON + less JS clustering work). */
+const INCIDENT_DETAIL_LIMIT = Math.min(
+    200,
+    Math.max(50, parseInt(process.env.CRIME_INCIDENT_DETAIL_LIMIT || '100', 10) || 100)
+);
+
+/** Single DB round-trip: sum + top N incidents (one ST_DWithin scan). */
+const combinedRouteScoreQuery = `
+WITH near AS (
+    SELECT
+        i.*,
+        ST_Y(i.the_geom::geometry) AS incident_lat,
+        ST_X(i.the_geom::geometry) AS incident_lng,
+        ST_Distance(
+            i.the_geom::geography,
+            ST_GeomFromGeoJSON($1)::geography
+        ) AS distance_from_route_m,
+        (i.danger_weight * ${_DECAY_SQL}) AS decayed_danger_weight
+    FROM incidents_2026_cleaned i
+    WHERE ST_DWithin(
+        i.the_geom::geography,
+        ST_GeomFromGeoJSON($1)::geography,
+        50
+    )
+)
+SELECT
+    COALESCE((SELECT SUM(decayed_danger_weight) FROM near), 0)::float8 AS raw_danger_score,
+    (
+        SELECT COALESCE(json_agg(row_to_json(t)), '[]'::json)
+        FROM (
+            SELECT * FROM near
+            ORDER BY decayed_danger_weight DESC
+            LIMIT ${INCIDENT_DETAIL_LIMIT}
+        ) t
+    ) AS incidents_json;
+`;
+
+function parseCoords(obj) {
+    if (!obj || obj.lat == null || obj.lng == null) return null;
+    const lat = Number(obj.lat);
+    const lng = Number(obj.lng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+    return { lat, lng };
+}
 
 async function scoreOneRoute(routeData) {
     const geoJSONToScore = routeData.walkingGeoJSONLineString || routeData.geoJSONLineString;
     const distanceForNorm = routeData.walkingDistanceMeters || routeData.distanceMeters;
     const routeGeoJSON = JSON.stringify(geoJSONToScore);
 
-    const scoreQuery = `
-        SELECT COALESCE(SUM(danger_weight), 0) as raw_danger_score
-        FROM incidents_2026_cleaned
-        WHERE ST_DWithin(
-            the_geom::geography, 
-            ST_GeomFromGeoJSON($1)::geography, 
-            50 
-        );
-    `;
+    const { rows: scoreRows } = await db.query(combinedRouteScoreQuery, [routeGeoJSON]);
+    const agg = scoreRows[0];
+    const rawScore = agg.raw_danger_score;
+    let incidentRows = agg.incidents_json;
+    if (!incidentRows) {
+        incidentRows = [];
+    } else if (!Array.isArray(incidentRows)) {
+        incidentRows = [];
+    }
 
-    const incidentsQuery = `
-        SELECT
-            *,
-            ST_Y(the_geom::geometry) as incident_lat,
-            ST_X(the_geom::geometry) as incident_lng,
-            ST_Distance(
-                the_geom::geography,
-                ST_GeomFromGeoJSON($1)::geography
-            ) as distance_from_route_m
-        FROM incidents_2026_cleaned
-        WHERE ST_DWithin(
-            the_geom::geography,
-            ST_GeomFromGeoJSON($1)::geography,
-            50
-        )
-        ORDER BY danger_weight DESC
-        LIMIT 200;
-    `;
-
-    const [scoreResult, incidentsResult] = await Promise.all([
-        db.query(scoreQuery, [routeGeoJSON]),
-        db.query(incidentsQuery, [routeGeoJSON]),
-    ]);
-
-    const rawScore = scoreResult.rows[0].raw_danger_score;
-    const finalScore = calculateFinalScore(rawScore, distanceForNorm);
+    const incidentsResult = { rows: incidentRows };
+    const baseScore = calculateFinalScore(rawScore, distanceForNorm);
+    const tod = applyTimeOfDayToScore(
+        baseScore,
+        routeData.travel_mode || 'walking',
+        routeData.transit_segments || [],
+    );
+    const finalScore = tod.score;
     const badge = getBadgeColor(finalScore);
     const miles = (routeData.distanceMeters * 0.000621371).toFixed(1);
 
@@ -58,6 +91,14 @@ async function scoreOneRoute(routeData) {
     return {
         score: finalScore,
         badge,
+        base_safety_score: tod.base_score,
+        time_of_day: {
+            period: tod.period,
+            label: tod.period_label,
+            adjustment: tod.adjustment,
+            hour_et: tod.hour_et,
+            applies_to: tod.applies_to,
+        },
         raw_danger_score: parseFloat(rawScore) || 0,
         time_estimate: Math.round(routeData.timeSeconds / 60) + " mins",
         distance: miles + " mi",
@@ -73,7 +114,9 @@ async function scoreOneRoute(routeData) {
         incident_summary: {
             total_incidents: incidents.length,
             raw_danger_score: parseFloat(rawScore) || 0,
+            history_window_days: HISTORY_WINDOW_DAYS,
             normalized_score: finalScore,
+            base_safety_score: tod.base_score,
             by_type: countByField(incidents, 'crime_type'),
         },
         danger_zones: dangerZones,
@@ -83,7 +126,7 @@ async function scoreOneRoute(routeData) {
 
 router.post('/calculate-score', async (req, res) => {
     try {
-        const { start, end } = req.body;
+        const { start, end, start_coords, end_coords } = req.body;
 
         if (!start || !end) {
             return res.status(400).json({
@@ -92,9 +135,15 @@ router.post('/calculate-score', async (req, res) => {
             });
         }
 
+        const coordOpts = {};
+        const sc = parseCoords(start_coords);
+        const ec = parseCoords(end_coords);
+        if (sc) coordOpts.originLatLng = sc;
+        if (ec) coordOpts.destLatLng = ec;
+
         const [walkingRoutes, transitRoute] = await Promise.all([
-            getRouteData(start, end),
-            getTransitRoute(start, end).catch(err => {
+            getRouteData(start, end, coordOpts),
+            getTransitRoute(start, end, coordOpts).catch(err => {
                 console.warn('[safety] Transit route fetch failed:', err.message);
                 return null;
             }),
@@ -135,6 +184,8 @@ router.post('/calculate-score', async (req, res) => {
 
             score: fastest.score,
             badge: fastest.badge,
+            base_safety_score: fastest.base_safety_score,
+            time_of_day: fastest.time_of_day,
             time_estimate: fastest.time_estimate,
             distance: fastest.distance,
             travel_mode: fastest.travel_mode,
@@ -152,6 +203,8 @@ router.post('/calculate-score', async (req, res) => {
             safest_route: {
                 score: safest.score,
                 badge: safest.badge,
+                base_safety_score: safest.base_safety_score,
+                time_of_day: safest.time_of_day,
                 time_estimate: safest.time_estimate,
                 distance: safest.distance,
                 travel_mode: safest.travel_mode,
@@ -218,7 +271,10 @@ function buildDangerZones(incidents, routeCoords) {
 
         const centerLat = cluster.reduce((s, c) => s + parseFloat(c.incident_lat), 0) / cluster.length;
         const centerLng = cluster.reduce((s, c) => s + parseFloat(c.incident_lng), 0) / cluster.length;
-        const totalWeight = cluster.reduce((s, c) => s + (parseFloat(c.danger_weight) || 0), 0);
+        const totalWeight = cluster.reduce((s, c) => {
+            const w = parseFloat(c.decayed_danger_weight);
+            return s + (Number.isFinite(w) ? w : (parseFloat(c.danger_weight) || 0));
+        }, 0);
 
         const typeBreakdown = {};
         for (const c of cluster) {
@@ -239,7 +295,10 @@ function buildDangerZones(incidents, routeCoords) {
                 lat: parseFloat(c.incident_lat),
                 lng: parseFloat(c.incident_lng),
                 type: c.crime_type || null,
-                weight: parseFloat(c.danger_weight) || 0,
+                weight: (() => {
+                    const dw = parseFloat(c.decayed_danger_weight);
+                    return Number.isFinite(dw) ? dw : (parseFloat(c.danger_weight) || 0);
+                })(),
                 date: c.timestamp || null,
                 distance_from_route_m: parseFloat(c.distance_from_route_m) || null,
             })),
